@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""Fetch Creative Commons BY 4.0 tracks from FMA for the Academia de MCs site."""
-import html
-import json
-import os
-import re
-import sys
-import urllib.request
+"""Fetch Creative Commons BY 4.0 battle instrumentals from Free Music Archive."""
+import html, json, os, re, sys, urllib.request
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
 TRACKS = [
+    # Boom bap
     ("boom-bap", "https://freemusicarchive.org/music/beat-mekanik/single/night-city/", "Night City"),
-    ("trap", "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/soul-trap/", "Soul Trap"),
-    ("drill", "https://freemusicarchive.org/music/beat-mekanik/single/runnin/", "Runnin"),
+    ("boom-bap-one-more", "https://freemusicarchive.org/music/beat-mekanik/single/one-more/", "One More"),
+    ("boom-bap-circus-act", "https://freemusicarchive.org/music/beat-mekanik/single/circus-act/", "Circus Act"),
+    ("boom-bap-old-school", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/boom-bap-old-school-hip-hop-beat/", "Boom Bap Old School Hip-Hop Beat"),
+    # Trap tradicional (sem Soul Trap)
+    ("trap-short", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/trap-beat-instrumental-for-short-edits/", "Trap Beat Instrumental for Short Edits"),
+    ("trap-banger", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/trap-beat-banger-with-rolling-hi-hats/", "Trap Beat Banger With Rolling Hi-Hats"),
+    ("trap-instrumental", "https://freemusicarchive.org/music/alex-morgan/hip-hop-phonk-trap-beats/instrumental-beats/", "Instrumental Beats"),
+    ("trap-smooth-hype", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/smooth-hype-trap-with-wide-dynamics/", "Smooth Hype Trap With Wide Dynamics"),
+    # Drill
+    ("drill", "https://freemusicarchive.org/music/beat-mekanik/single/runnin/", "Runnin'"),
+    ("drill-territorial", "https://freemusicarchive.org/music/beat-mekanik/single/territorial/", "Territorial"),
+    ("drill-fugitive", "https://freemusicarchive.org/music/beat-mekanik/single/fugitive/", "Fugitive"),
+    ("drill-requiem", "https://freemusicarchive.org/music/beat-mekanik/single/requiem-for-a-dream/", "Requiem for a Dream"),
+    ("drill-london", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/london-drill-beat-with-sliding-808s/", "London Drill Beat With Sliding 808s"),
 ]
 OUT = "assets/beats"
 UA = "Mozilla/5.0 (compatible; AcademiaDeMCs/1.0; +https://efeitonobrepinturas-bit.github.io/academia-de-mcs/)"
@@ -22,8 +30,7 @@ class TrackInfoParser(HTMLParser):
         super().__init__()
         self.payloads = []
     def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        raw = attrs.get("data-track-info")
+        raw = dict(attrs).get("data-track-info")
         if raw:
             self.payloads.append(html.unescape(raw))
 
