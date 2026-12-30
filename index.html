@@ -81,11 +81,45 @@
 </section>
 <section class="panel" id="historyPanel"><h2>Histórico</h2><div id="history" class="muted">Nenhum treino salvo.</div></section></main>
 <script>
-const words=['espelho','labirinto','gravidade','relógio','máscara','veneno','xadrez','tempestade','memória','abismo','fênix','corrente','silêncio','satélite','cicatriz','diamante','algoritmo','bússola','eclipse','ferrugem'];let word='',activeRec=null,activeButton=null;
+let word='',activeRec=null,activeButton=null;
+const wordSources=[
+ {name:'Objetos e coisas',queries:['objetos do cotidiano','ferramentas objetos','instrumentos musicais','elementos de arquitetura'],pool:['corrente','ampulheta','bússola','espelho','cadeado','agulha','martelo','coroa','máscara','lanterna','âncora','relógio','xadrez','vitral','parafuso','diamante','ferrugem','chave','ponte','labirinto','cápsula','bússola','microfone','armadura']},
+ {name:'Sentimentos e estados',queries:['emoções sentimentos humanos','psicologia emoções','sentimentos humanos'],pool:['amor','medo','ódio','inveja','saudade','culpa','orgulho','coragem','solidão','euforia','ansiedade','esperança','vergonha','ambição','nostalgia','ciúme','luto','êxtase','desprezo','pânico','serenidade','desejo','raiva','perdão']},
+ {name:'Ideias abstratas',queries:['conceitos filosóficos','conceitos abstratos filosofia','paradoxos filosofia'],pool:['liberdade','caos','gravidade','eternidade','silêncio','destino','vazio','infinito','memória','identidade','justiça','tempo','verdade','ilusão','limite','contradição','ego','consciência',' acaso','paradoxo','transformação','poder','invisível','abismo']},
+ {name:'Anime e mangá',queries:['personagens de anime','protagonistas de anime','personagens de mangá'],pool:['Luffy','Naruto','Sasuke','Goku','Vegeta','Guts','Eren Yeager','Levi Ackerman','Light Yagami','L','Saitama','Gojo Satoru','Tanjiro','Roronoa Zoro','Ichigo Kurosaki','Spike Spiegel','Edward Elric','Killua Zoldyck','Jotaro Kujo','Mikasa Ackerman','Denji','Itachi Uchiha']},
+ {name:'Séries e TV',queries:['personagens de séries de televisão','personagens séries famosas','personagens de drama televisão'],pool:['Walter White','Jesse Pinkman','Daenerys Targaryen','Tyrion Lannister','Jon Snow','Sherlock Holmes','Thomas Shelby','Eleven','Darth Vader','Wednesday Addams','Rick Sanchez','Michael Scott','Dexter Morgan','Saul Goodman','Ragnar Lothbrok','Tony Soprano','Cersei Lannister','The Mandalorian']},
+ {name:'História e personalidades',queries:['figuras históricas','líderes históricos','cientistas históricos','personagens históricos'],pool:['Cleópatra','Napoleão Bonaparte','Mahatma Gandhi','Joana d’Arc','Zumbi dos Palmares','Santos Dumont','Albert Einstein','Marie Curie','Nikola Tesla','Leonardo da Vinci','Sun Tzu','Alexandre, o Grande','Júlio César','Aníbal Barca','Ada Lovelace','Machado de Assis','Frida Kahlo','Nelson Mandela','Galileu Galilei','Sócrates']},
+ {name:'Mitologia e lendas',queries:['personagens mitologia grega','mitologia nórdica deuses','criaturas mitológicas'],pool:['Medusa','Hércules','Atena','Zeus','Poseidon','Hades','Ícaro','Prometeu','Thor','Loki','Odin','Fênix','Minotauro','Anúbis','Sísifo','Kraken','Aquiles','Midas','Orfeu','Cérbero']},
+ {name:'Ciência e natureza',queries:['fenômenos naturais','conceitos científicos','astronomia objetos celestes','animais curiosos'],pool:['eclipse','buraco negro','gravidade','átomo','DNA','aurora boreal','tornado','tsunami','vulcão','fóssil','camaleão','polvo','cometa','nebulosa','magnetismo','fotossíntese','mutação','maré','relâmpago','micélio']},
+ {name:'Lugares e cultura',queries:['lugares históricos mundo','monumentos famosos','cidades históricas','obras de arte famosas'],pool:['Machu Picchu','Coliseu','Muralha da China','Biblioteca de Alexandria','Torre de Babel','Veneza','Chernobyl','Atlântida','Taj Mahal','Stonehenge','Sahara','Amazônia','Monte Everest','Pompeia','Tóquio','Paris','Ouro Preto','Petra']}
+];
+const fallbackWords=wordSources.flatMap(s=>s.pool);
+const recentWords=()=>{try{return JSON.parse(localStorage.getItem('academia_recent_words')||'[]')}catch(e){return []}};
+function rememberWord(value){try{const next=[value.toLocaleLowerCase('pt-BR'),...recentWords().filter(x=>x!==value.toLocaleLowerCase('pt-BR'))].slice(0,180);localStorage.setItem('academia_recent_words',JSON.stringify(next))}catch(e){}}
+function unseenChoice(items){const recent=new Set(recentWords());const fresh=items.filter(x=>!recent.has(x.toLocaleLowerCase('pt-BR')));const source=fresh.length?fresh:items;return source[Math.floor(Math.random()*source.length)]}
+async function researchWord(category){
+ const query=category.queries[Math.floor(Math.random()*category.queries.length)];
+ const url='https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(query)+'&srlimit=30&srnamespace=0&format=json&origin=*';
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),5500);
+ try{
+  const response=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Pesquisa indisponível');
+  const data=await response.json();const titles=(data?.query?.search||[]).map(x=>String(x.title||'').replace(/\s*\([^)]*\)\s*$/,'').trim()).filter(x=>x.length>=3&&x.length<=42&&!/^(lista de|categoria:|wikipédia:)/i.test(x));
+  const picked=unseenChoice(titles);return picked?{value:picked,source:'Pesquisa Wikipédia'}:null;
+ }catch(e){return null}finally{clearTimeout(timeout)}
+}
 const $=id=>document.getElementById(id);
 function stopRecognition(){if(activeRec){const r=activeRec;activeRec=null;r.stop()}if(activeButton){activeButton.textContent=activeButton.id==='associationMic'?'🎙 Ditar as cinco associações':'🎙 Falar';activeButton.classList.remove('recording');activeButton=null}}
 function setStage(stage){$('associationStage').classList.toggle('hidden',stage!==1);$('punchStage').classList.toggle('hidden',stage!==2);$('out').classList.toggle('hidden',stage!==3);$('stage1badge').classList.toggle('active',stage===1);$('stage2badge').classList.toggle('active',stage===2);$('stage3badge').classList.toggle('active',stage===3)}
-function draw(){stopRecognition();word=words[Math.floor(Math.random()*words.length)];$('word').textContent=word;setStage(1);renderAssociations();$('status').textContent='Nova palavra sorteada. Faça primeiro as cinco associações.'}
+async function draw(){
+ stopRecognition();const category=wordSources[Math.floor(Math.random()*wordSources.length)];
+ $('word').textContent='…';$('status').textContent='Buscando um novo desafio em: '+category.name+'…';
+ let result=await researchWord(category);
+ if(!result){const pool=category.pool;result={value:unseenChoice(pool)||unseenChoice(fallbackWords),source:'Repertório local'};}
+ word=result.value;rememberWord(word);$('word').textContent=word;
+ let tag=$('wordCategory');if(!tag){tag=document.createElement('div');tag.id='wordCategory';tag.className='muted';tag.style.cssText='text-align:center;margin:-5px 0 12px;color:#d8ad55;font-weight:700';$('word').insertAdjacentElement('afterend',tag)}
+ tag.textContent=category.name+' • '+result.source;
+ setStage(1);renderAssociations();$('status').textContent='Novo desafio sorteado. Explore caminhos inesperados e crie cinco associações.';
+}
 function renderAssociations(){const root=$('associations');root.innerHTML='';for(let i=1;i<=5;i++){const box=document.createElement('div');box.className='entry';const head=document.createElement('div');head.className='entry-head';const l=document.createElement('label');l.htmlFor='a'+i;l.textContent='Associação '+i;head.append(l);const inp=document.createElement('input');inp.id='a'+i;inp.placeholder='Digite uma associação…';box.append(head,inp);root.append(box)}}
 function toPunch(){const vals=Array.from({length:5},(_,i)=>$('a'+(i+1)).value.trim());if(vals.every(x=>!x)){$('status').textContent='Escreva ou dite pelo menos uma associação antes de avançar.';return}stopRecognition();const root=$('punches');root.innerHTML='';vals.forEach((v,i)=>{const box=document.createElement('div');box.className='entry';const head=document.createElement('div');head.className='entry-head';const l=document.createElement('label');l.htmlFor='p'+(i+1);l.textContent='Punchline '+(i+1);const b=document.createElement('button');b.className='alt voice-btn';b.type='button';b.textContent='🎙 Falar';b.disabled=!v;b.title=v?'Ditar punchline para '+v:'Preencha a associação correspondente';b.onclick=()=>dictate('p'+(i+1),b);head.append(l,b);const assoc=document.createElement('div');assoc.className='muted';assoc.textContent='Associação: '+(v||'—');const ta=document.createElement('textarea');ta.id='p'+(i+1);ta.rows=3;ta.placeholder=v?'Crie uma punchline usando ou explorando “'+v+'”…':'Volte e preencha esta associação primeiro.';box.append(head,assoc,ta);root.append(box)});setStage(2);$('status').textContent='Agora desenvolva uma punchline para cada associação. Cada botão de voz atua somente no campo correspondente.'}
 function back(){stopRecognition();setStage(1);$('status').textContent='Edite suas associações e avance novamente.'}
