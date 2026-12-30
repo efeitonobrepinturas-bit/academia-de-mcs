@@ -183,6 +183,7 @@ const SDK_URL="https://esm.sh/@elevenlabs/client@1.45.0";
 const agentId="agent_9501mb3c2kg2fpfbvg842fpkzh78";
 const el=id=>document.getElementById(id);
 let session=null,lastMessage="",turnTimer=null,activityPulse=null,remaining=45,turnActive=false,endingBattle=false,finalResponseStarted=false;
+let beatWasPlaying=false,connectionWatchdog=null,beatRecoveryTimer=null;
 function explainMicError(error){
  const name=error?.name||"";
  if(name==="NotAllowedError"||name==="PermissionDeniedError")return "O navegador bloqueou o microfone. Clique no cadeado ao lado do endereço, permita Microfone e recarregue a página.";
@@ -194,6 +195,7 @@ function explainMicError(error){
  return (name?name+": ":"")+(error?.message||"Não foi possível acessar o microfone. Confira a permissão do navegador e o dispositivo de entrada.");
 }
 function clearTurnTimers(){
+ if(connectionWatchdog){clearTimeout(connectionWatchdog);connectionWatchdog=null;}
  if(turnTimer)clearInterval(turnTimer);
  if(activityPulse)clearInterval(activityPulse);
  turnTimer=null;activityPulse=null;
@@ -266,8 +268,23 @@ function requestJudge(){
   el("noobzoneStop").disabled=true;
  }catch(e){endingBattle=false;status("Não consegui iniciar a análise final: "+(e?.message||e));}
 }
+const arenaBeat=el("battleAudio");
+function recoverArenaBeat(){
+ if(!session||!beatWasPlaying||!arenaBeat||!arenaBeat.paused)return;
+ arenaBeat.play().catch(()=>{});
+}
+if(arenaBeat){
+ arenaBeat.addEventListener("pause",()=>{
+  if(!session||!beatWasPlaying)return;
+  clearTimeout(beatRecoveryTimer);
+  beatRecoveryTimer=setTimeout(recoverArenaBeat,350);
+ });
+}
 el("noobzoneStart").addEventListener("click",async()=>{
  if(session)return;
+ beatWasPlaying=!!(arenaBeat&&!arenaBeat.paused&&!arenaBeat.ended);
+ if(beatWasPlaying){try{await arenaBeat.play()}catch(e){}}
+ 
  endingBattle=false;finalResponseStarted=false;turnActive=false;clearTurnTimers();lastMessage="";
  el("noobzoneTranscript").innerHTML='<p class="muted" style="margin:0">Round iniciado. Você tem 45 segundos por turno. O Noobzone responde depois de cada turno.</p>';
  el("roundPhase").textContent="CONECTANDO";
@@ -279,8 +296,18 @@ el("noobzoneStart").addEventListener("click",async()=>{
   const {Conversation}=await import(SDK_URL);
   status("Abrindo conexão de áudio e solicitando o microfone...","connecting");
   session=await Conversation.startSession({agentId,connectionType:"webrtc",connectionDelay:{android:3000,ios:0,default:0},preferHeadphonesForIosDevices:true,
-   onConnect:()=>status("Conectado • preparando seu turno de 45 segundos.","listening"),
-   onStatusChange:s=>{if(s?.status==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");},
+   onConnect:()=>{
+    status("Conectado • aguardando o microfone ficar pronto...","connecting");
+    connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){recoverArenaBeat();beginUserTurn();}},7000);
+   },
+   onStatusChange:s=>{
+    const st=(typeof s==="string"?s:(s?.status||s?.state||"")).toLowerCase();
+    if(st==="connected"){
+     status("Conexão estabelecida • preparando seu turno...","connecting");
+     if(!connectionWatchdog)connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){recoverArenaBeat();beginUserTurn();}},7000);
+    }
+    if(st==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");
+   },
    onDisconnect:reason=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;const detail=reason?(typeof reason==="string"?reason:JSON.stringify(reason)):"sem detalhe informado";status("Conexão de voz encerrada ("+detail+"). Toque em Começar para tentar novamente.");el("roundPhase").textContent="CONEXÃO ENCERRADA";showTimer("—");el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;},
    onMessage:m=>{
     const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;
@@ -291,19 +318,23 @@ el("noobzoneStart").addEventListener("click",async()=>{
    onModeChange:e=>{
     const m=(typeof e==="string"?e:(e?.mode||e?.status||"")).toLowerCase();
     if(m==="speaking"){
+     if(connectionWatchdog){clearTimeout(connectionWatchdog);connectionWatchdog=null;}
      clearTurnTimers();turnActive=false;
      if(endingBattle)finalResponseStarted=true;
      el("roundPhase").textContent=endingBattle?"JULGAMENTO DO ROUND":"NOOBZONE RESPONDENDO";
      showTimer("…");status(endingBattle?"Noobzone está apresentando o resultado...":"Noobzone está rimando...","speaking");
     }else if(m==="listening"){
+     if(connectionWatchdog){clearTimeout(connectionWatchdog);connectionWatchdog=null;}
+     recoverArenaBeat();
      if(endingBattle&&finalResponseStarted){endSession();return;}
      if(!endingBattle&&!turnActive)beginUserTurn();
     }
    },
    onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
   });
-  status("Conectado • microfone pronto. Seu turno começa agora.","listening");
-  beginUserTurn();
+  status("Conectado • aguardando o sinal de escuta para iniciar os 45 segundos.","connecting");
+  if(connectionWatchdog)clearTimeout(connectionWatchdog);
+  connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){recoverArenaBeat();beginUserTurn();}},7000);
  }catch(e){
   session=null;clearTurnTimers();turnActive=false;endingBattle=false;
   status("Falha ao iniciar: "+explainMicError(e));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
