@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 TRACKS = [
     ("boom-bap", "https://freemusicarchive.org/music/beat-mekanik/single/night-city/", "Night City"),
-    ("trap", "https://freemusicarchive.org/music/alex-morgan/hip-hop-phonk-trap-beats/trap-beat/", "Trap Beat"),
+    ("trap", "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/soul-trap/", "Soul Trap"),
     ("drill", "https://freemusicarchive.org/music/beat-mekanik/single/runnin/", "Runnin"),
 ]
 OUT = "assets/beats"
