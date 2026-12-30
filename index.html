@@ -153,11 +153,11 @@ renderAssociations();renderHistory();draw();
    {name:'Requiem for a Dream',file:'drill-requiem.mp3'},
   ]}
  };
- let mode='45 segundos',starter='Você',beat='boom-bap',beatOn=false,turn='user',active=false,seconds=45,timer=null,recognition=null,transcript='',cycle=0,history=[],currentTrack=null;
+ let mode='45 segundos',starter='Você',beat='boom-bap',beatOn=false,turn='user',active=false,seconds=45,timer=null,recognition=null,transcript='',cycle=0,history=[],currentTrack=null,trackIndex=-1;
  const apiUrl='';
  const battleAudio=q('battleAudio');
  function setBeatSource(){if(!currentTrack)return;battleAudio.src=new URL('assets/beats/'+currentTrack.file,document.baseURI).href;battleAudio.load()}
- function chooseTrack(category=beat){const tracks=beats[category].tracks;let pool=tracks.filter(t=>t.file!==currentTrack?.file);if(!pool.length)pool=tracks;currentTrack=pool[Math.floor(Math.random()*pool.length)];q('battleBeatName').textContent=currentTrack.name;setBeatSource()}
+ function chooseTrack(category=beat,advance=false){const tracks=beats[category].tracks;if(category!==beat){trackIndex=-1;}if(advance){trackIndex=(trackIndex+1)%tracks.length;}else if(trackIndex<0||!currentTrack||!tracks.some(t=>t.file===currentTrack.file)){trackIndex=0;}currentTrack=tracks[trackIndex];q('battleBeatName').textContent=currentTrack.name;setBeatSource();}
  function draw(){stopAll();mode='45 segundos';starter='Você';turn='user';cycle=0;history=[];q('battleMode').textContent='45 SEGUNDOS';q('battleStarter').textContent='Você';q('battleClock').textContent='00:45';q('turnLabel').textContent='PRONTO';q('youState').textContent='Aguardando';q('aiState').textContent='Aguardando';q('battleFeed').innerHTML='<p class="muted">Round de 45 segundos. O microfone abre automaticamente quando iniciar.</p>';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true;q('roundReview').classList.add('hidden');q('battleStatus').textContent='Round pronto.';chooseTrack(beat)}
  function add(who,txt){history.push({who,text:txt});const d=document.createElement('div');d.className='battle-line';const b=document.createElement('b');b.textContent=who;const p=document.createElement('span');p.textContent=txt||'(áudio sem transcrição)';d.append(b,p);q('battleFeed').append(d);d.scrollIntoView({block:'nearest'})}
  function stopRecognition(){if(recognition){const r=recognition;recognition=null;try{r.stop()}catch(e){}}q('battleMic').classList.remove('recording')}
@@ -174,8 +174,8 @@ renderAssociations();renderHistory();draw();
  function start(){if(active)return;active=true;q('battleStart').disabled=true;q('battleStop').disabled=false;if(beatOn){}if(turn==='ai')aiTurn(mode==='45 segundos');else userTurn()}
  q('tabRadar').onclick=()=>{stopAll();q('radarPanel').classList.remove('hidden');q('historyPanel').classList.remove('hidden');q('battlePanel').classList.add('hidden');q('tabRadar').classList.remove('alt');q('tabBattle').classList.add('alt')};
  q('tabBattle').onclick=()=>{q('radarPanel').classList.add('hidden');q('historyPanel').classList.add('hidden');q('battlePanel').classList.remove('hidden');q('tabBattle').classList.remove('alt');q('tabRadar').classList.add('alt')};
- document.querySelectorAll('.beat-choice[data-beat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.beat-choice[data-beat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const wasOn=beatOn;if(wasOn)stopBeat();beat=b.dataset.beat;chooseTrack(beat);if(wasOn)startBeat()});
- q('beatReroll').onclick=()=>{const wasOn=beatOn;if(wasOn)stopBeat();chooseTrack(beat);if(wasOn)startBeat()};
+ document.querySelectorAll('.beat-choice[data-beat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.beat-choice[data-beat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const wasOn=beatOn;beat=b.dataset.beat;trackIndex=-1;chooseTrack(beat);if(wasOn)startBeat()});
+ q('beatReroll').textContent='Próximo beat';q('beatReroll').onclick=()=>{const wasOn=beatOn;chooseTrack(beat,true);if(wasOn)startBeat()};
  q('beatToggle').onclick=()=>beatOn?stopBeat():startBeat();q('newBattleDraw').onclick=draw;q('battleStart').onclick=start;q('battleMic').onclick=()=>{if(turn==='user')finishUser()};q('battleStop').onclick=()=>{stopAll();q('battleStatus').textContent='Batalha interrompida.';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true};draw();
 })();
 </script><script type="module">
@@ -183,7 +183,7 @@ const SDK_URL="https://esm.sh/@elevenlabs/client@1.45.0";
 const agentId="agent_9501mb3c2kg2fpfbvg842fpkzh78";
 const el=id=>document.getElementById(id);
 let session=null,lastMessage="",turnTimer=null,activityPulse=null,remaining=45,turnActive=false,endingBattle=false,finalResponseStarted=false;
-let beatWasPlaying=false,connectionWatchdog=null,beatRecoveryTimer=null;
+let beatWasPlaying=false,connectionWatchdog=null,beatRecoveryTimer=null,previousAudioSessionType=null,voiceError="";
 function explainMicError(error){
  const name=error?.name||"";
  if(name==="NotAllowedError"||name==="PermissionDeniedError")return "O navegador bloqueou o microfone. Clique no cadeado ao lado do endereço, permita Microfone e recarregue a página.";
@@ -202,6 +202,14 @@ function clearTurnTimers(){
 }
 function showTimer(value){
  el("roundTimer").textContent=value;
+}
+function setAudioSessionForBattle(){
+ try{const a=navigator.audioSession;if(a&&"type" in a){previousAudioSessionType=a.type;a.type="play-and-record";}}
+ catch(e){voiceError="AudioSession: "+(e?.message||e);}
+}
+function restoreAudioSession(){
+ try{const a=navigator.audioSession;if(a&&previousAudioSessionType!==null)a.type=previousAudioSessionType;}
+ catch(e){}previousAudioSessionType=null;
 }
 function status(text,mode="idle"){
  el("noobzoneStatus").textContent=text;
@@ -248,7 +256,7 @@ function finishUserTurn(){
  }catch(e){status("Não consegui passar o fim do turno para o Noobzone: "+(e?.message||e));}
 }
 async function endSession(){
- clearTurnTimers();turnActive=false;
+ clearTurnTimers();turnActive=false;restoreAudioSession();
  const active=session;session=null;
  if(active){try{await active.endSession()}catch(e){}}
  endingBattle=false;finalResponseStarted=false;
@@ -277,15 +285,18 @@ if(arenaBeat){
  arenaBeat.addEventListener("pause",()=>{
   if(!session||!beatWasPlaying)return;
   clearTimeout(beatRecoveryTimer);
-  beatRecoveryTimer=setTimeout(recoverArenaBeat,350);
+  beatRecoveryTimer=setTimeout(recoverArenaBeat,700);
  });
 }
+try{navigator.audioSession?.addEventListener?.("statechange",()=>{
+ if(navigator.audioSession?.state==="active")recoverArenaBeat();
+});}catch(e){}
 el("noobzoneStart").addEventListener("click",async()=>{
  if(session)return;
  beatWasPlaying=!!(arenaBeat&&!arenaBeat.paused&&!arenaBeat.ended);
  if(beatWasPlaying){try{await arenaBeat.play()}catch(e){}}
  
- endingBattle=false;finalResponseStarted=false;turnActive=false;clearTurnTimers();lastMessage="";
+ endingBattle=false;finalResponseStarted=false;turnActive=false;clearTurnTimers();lastMessage="";voiceError="";setAudioSessionForBattle();
  el("noobzoneTranscript").innerHTML='<p class="muted" style="margin:0">Round iniciado. Você tem 45 segundos por turno. O Noobzone responde depois de cada turno.</p>';
  el("roundPhase").textContent="CONECTANDO";
  showTimer("00:45");
@@ -297,18 +308,28 @@ el("noobzoneStart").addEventListener("click",async()=>{
   status("Abrindo conexão de áudio e solicitando o microfone...","connecting");
   session=await Conversation.startSession({agentId,connectionType:"webrtc",connectionDelay:{android:3000,ios:0,default:0},preferHeadphonesForIosDevices:true,
    onConnect:()=>{
-    status("Conectado • aguardando o microfone ficar pronto...","connecting");
-    connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){recoverArenaBeat();beginUserTurn();}},7000);
+    status("Conexão estabelecida • aguardando confirmação de escuta do microfone...","connecting");
+    if(connectionWatchdog)clearTimeout(connectionWatchdog);
+    connectionWatchdog=setTimeout(()=>{
+     if(session&&!turnActive&&!endingBattle){
+      status("A conexão abriu, mas o microfone não confirmou o modo de escuta. A batalha não será iniciada para não gastar seus 45 segundos.","idle");
+      showTimer("—");el("roundPhase").textContent="MICROFONE NÃO CONFIRMADO";
+      const stalled=session;session=null;try{stalled.endSession()}catch(e){}restoreAudioSession();
+      el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
+     }
+    },12000);
    },
    onStatusChange:s=>{
     const st=(typeof s==="string"?s:(s?.status||s?.state||"")).toLowerCase();
     if(st==="connected"){
-     status("Conexão estabelecida • preparando seu turno...","connecting");
-     if(!connectionWatchdog)connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){recoverArenaBeat();beginUserTurn();}},7000);
+     status("Conexão estabelecida • aguardando o microfone...","connecting");
+     if(!connectionWatchdog)connectionWatchdog=setTimeout(()=>{
+      if(session&&!turnActive&&!endingBattle){status("Conectou, mas o microfone não confirmou escuta. Nenhum tempo foi descontado.");showTimer("—");el("roundPhase").textContent="MICROFONE NÃO CONFIRMADO";const stalled=session;session=null;try{stalled.endSession()}catch(e){}restoreAudioSession();el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}
+     },12000);
     }
     if(st==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");
    },
-   onDisconnect:reason=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;const detail=reason?(typeof reason==="string"?reason:JSON.stringify(reason)):"sem detalhe informado";status("Conexão de voz encerrada ("+detail+"). Toque em Começar para tentar novamente.");el("roundPhase").textContent="CONEXÃO ENCERRADA";showTimer("—");el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;},
+   onDisconnect:reason=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;restoreAudioSession();const detail=reason?(typeof reason==="string"?reason:JSON.stringify(reason)):"sem detalhe informado";status("Conexão de voz encerrada ("+detail+"). Toque em Começar para tentar novamente.");el("roundPhase").textContent="CONEXÃO ENCERRADA";showTimer("—");el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;},
    onMessage:m=>{
     const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;
     const src=(m?.source||m?.role||m?.type||"").toString().toLowerCase();
@@ -330,11 +351,11 @@ el("noobzoneStart").addEventListener("click",async()=>{
      if(!endingBattle&&!turnActive)beginUserTurn();
     }
    },
-   onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
+   onError:e=>{voiceError=(e?.message||String(e||"erro desconhecido"));status("Falha na conversa: "+voiceError);}
   });
   status("Conectado • aguardando o sinal de escuta para iniciar os 45 segundos.","connecting");
   if(connectionWatchdog)clearTimeout(connectionWatchdog);
-  connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){recoverArenaBeat();beginUserTurn();}},7000);
+  connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){status("Conexão ativa, mas o microfone não confirmou escuta. Tente novamente; nenhum tempo foi descontado.");showTimer("—");el("roundPhase").textContent="MICROFONE NÃO CONFIRMADO";const stalled=session;session=null;try{stalled.endSession()}catch(e){}restoreAudioSession();el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}},12000);
  }catch(e){
   session=null;clearTurnTimers();turnActive=false;endingBattle=false;
   status("Falha ao iniciar: "+explainMicError(e));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
