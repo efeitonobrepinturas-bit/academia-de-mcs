@@ -11,6 +11,11 @@
 .beat-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.beat-choice{background:#292929;color:#f5f1e9;border:1px solid #555;padding:13px 8px}.beat-choice.active{background:#d8ad55;color:#17130c;border-color:#d8ad55}
 .battle-stage{margin-top:20px;padding:15px;background:#111;border:1px solid #403725;border-radius:14px}.battle-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.battle-clock{font-size:2rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.battle-lanes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.lane strong{font-size:1rem}.ai-lane{border-color:#694b38}.battle-feed{min-height:120px;max-height:320px;overflow:auto;background:#191919;border-radius:10px;padding:10px;margin:12px 0}.battle-line{padding:10px;border-bottom:1px solid #333;white-space:pre-wrap}.battle-line b{display:block;color:var(--gold);margin-bottom:5px}.battle-note{margin-top:14px;padding:12px;border-left:3px solid var(--gold);background:#151515;color:#c9c3b7;font-size:.9rem}.battle-actions{margin-top:12px}.battle-actions button{flex:1}
 @media(max-width:600px){.module-nav{display:grid;grid-template-columns:1fr 1fr}.module-nav button{min-width:0;padding:10px 7px;font-size:.88rem}.battle-config{grid-template-columns:1fr 1fr}.beat-options{gap:5px}.beat-choice{font-size:.82rem;padding:10px 4px}.battle-stage{padding:11px}.battle-clock{font-size:1.65rem}.battle-lanes{gap:7px}}
+</style><style>
+#battlePanel .mic-center,#battlePanel .battle-feed,#battlePanel .battle-actions{display:none!important}
+#noobzoneInline button{min-height:44px}
+#noobzoneTextForm input{background:#111;color:#f4f0e8;border:1px solid #444;border-radius:10px;padding:11px}
+@media(max-width:600px){#noobzoneInline{padding:12px!important}#noobzoneTranscript{max-height:240px!important}}
 </style></head><body><main><header><div class="eyebrow">Treinamento de batalha • módulo 01</div><h1>ACADEMIA DE MCs</h1><p class="muted">Primeiro encontre as conexões. Depois transforme cada uma em ataque.</p></header>
 <nav class="module-nav" aria-label="Módulos"><button id="tabRadar" type="button">Radar de associações</button><button id="tabBattle" class="alt" type="button">Batalha contra IA</button></nav>
 <section class="panel" id="radarPanel"><div class="eyebrow">Radar de associações</div><div class="word" id="word">—</div><div class="actions"><button id="draw">Sortear outra palavra</button><button class="alt" id="hear">Ouvir palavra</button></div><div class="stage" style="margin-top:18px"><span id="stage1badge" class="active">1. Associações</span><span id="stage2badge">2. Punchlines</span><span id="stage3badge">3. Avaliação</span></div>
@@ -42,14 +47,17 @@
   <div class="battle-feed" id="battleFeed"><p class="muted">O sorteio define o formato e quem começa.</p></div>
   <div class="actions battle-actions"><button id="battleStart" type="button">Começar batalha</button><button class="alt" id="newBattleDraw" type="button">Sortear novamente</button><button class="alt" id="battleStop" type="button" disabled>Encerrar</button></div>
   <div class="status" id="battleStatus" aria-live="polite">Pronto para a batalha.</div>
+  <section class="noobzone-inline" id="noobzoneInline" aria-label="Treino contra Noobzone" style="margin-top:16px;border:1px solid #51432a;border-radius:16px;padding:16px;background:linear-gradient(145deg,#171717,#101010)">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div><div class="eyebrow">ADVERSÁRIO AO VIVO</div><h3 style="margin:4px 0">NOOBZONE</h3><div id="noobzoneStatus" class="muted" aria-live="polite">Pronto para entrar na roda.</div></div>
+    <div id="noobzoneOrb" aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d58b,#b78a35 45%,#33240e 75%);box-shadow:0 0 24px #c69b4244"></div>
+   </div>
+   <div id="noobzoneTranscript" role="log" aria-live="polite" style="margin:14px 0;min-height:120px;max-height:300px;overflow:auto;padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid #292929"><p class="muted" style="margin:0">Quando começar, fale pelo microfone. O Noobzone vai ouvir e responder aqui mesmo, em áudio.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="noobzoneStart" type="button">🎙 Começar treino</button><button id="noobzoneStop" class="alt" type="button" disabled>Encerrar treino</button></div>
+   <form id="noobzoneTextForm" style="display:flex;gap:8px;margin-top:10px"><input id="noobzoneText" type="text" placeholder="Ou digite sua rima..." autocomplete="off" style="flex:1;min-width:0"><button id="noobzoneSend" type="submit" class="alt">Enviar</button></form>
+   <p class="hint" style="margin:10px 0 0">Use fones de ouvido para evitar retorno de áudio. O microfone e a resposta falada funcionam dentro desta tela.</p>
+  </section>
  </div>
- <section class="battle-review" id="noobzoneVoice" style="margin-top:18px">
-  <div class="eyebrow">Adversário conectado • Noobzone</div>
-  <h3>Duelo por voz com IA</h3>
-  <p class="hint">Toque em “Começar duelo”, permita o microfone e ataque. O Noobzone usa um modelo de linguagem para interpretar suas provocações, procurar brechas e responder em português brasileiro com voz neural. Este é o modo de conversa conectado; os cronômetros e a avaliação automática do round ainda serão integrados ao fluxo principal da Arena.</p>
-  <elevenlabs-convai agent-id="agent_9501mb3c2kg2fpfbvg842fpkzh78"></elevenlabs-convai>
-</section>
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 <div id="roundReview" class="battle-review hidden"></div>
 </section>
 <section class="panel" id="historyPanel"><h2>Histórico</h2><div id="history" class="muted">Nenhum treino salvo.</div></section></main>
@@ -129,4 +137,49 @@ renderAssociations();renderHistory();draw();
  document.querySelectorAll('.beat-choice[data-beat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.beat-choice[data-beat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');beat=b.dataset.beat;q('battleBeatName').textContent=beats[beat].name;if(beatOn){stopBeat();startBeat()}});
  q('beatToggle').onclick=()=>beatOn?stopBeat():startBeat();q('newBattleDraw').onclick=draw;q('battleStart').onclick=start;q('battleMic').onclick=()=>{if(turn==='user')finishUser()};q('battleStop').onclick=()=>{stopAll();q('battleStatus').textContent='Batalha interrompida.';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true};draw();
 })();
+</script><script type="module">
+import { Conversation } from "https://esm.sh/@elevenlabs/client@1.45.0";
+const agentId="agent_9501mb3c2kg2fpfbvg842fpkzh78";
+const el=id=>document.getElementById(id);
+let session=null,lastMessage="";
+function status(text,mode="idle"){
+ el("noobzoneStatus").textContent=text;
+ el("noobzoneOrb").style.boxShadow=mode==="speaking"?"0 0 32px #d6a943aa":mode==="listening"?"0 0 24px #63b68c88":"0 0 18px #c69b4244";
+ el("noobzoneStart").disabled=mode==="connecting"||!!session;
+ el("noobzoneStop").disabled=!session;
+}
+function line(who,text){
+ if(!text||!text.trim())return;
+ const key=who+"|"+text.trim();if(key===lastMessage)return;lastMessage=key;
+ const root=el("noobzoneTranscript");const empty=root.querySelector(".muted");if(empty)root.innerHTML="";
+ const row=document.createElement("div");
+ row.style.cssText="padding:9px 10px;margin:7px 0;border-radius:10px;background:"+(who==="NOOBZONE"?"#292114":"#1c1c1c")+";border-left:3px solid "+(who==="NOOBZONE"?"#c69b42":"#777");
+ const label=document.createElement("strong");label.textContent=who;label.style.cssText="display:block;font-size:11px;letter-spacing:.08em;color:"+(who==="NOOBZONE"?"#e2bd6c":"#aaa")+";margin-bottom:4px";
+ const body=document.createElement("div");body.textContent=text.trim();body.style.whiteSpace="pre-wrap";row.append(label,body);root.append(row);root.scrollTop=root.scrollHeight;
+}
+el("noobzoneStart").addEventListener("click",async()=>{
+ if(session)return;status("Conectando microfone e adversário...", "connecting");
+ try{
+  session=await Conversation.startSession({agentId,connectionType:"webrtc",
+   onConnect:()=>status("Conectado • sua vez, manda a rima.","listening"),
+   onDisconnect:()=>{session=null;status("Treino encerrado. Comece outra sessão quando quiser.");},
+   onMessage:m=>{const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;const src=(m?.source||m?.role||m?.type||"").toString().toLowerCase();line(src.includes("user")?"VOCÊ":"NOOBZONE",txt);},
+   onModeChange:e=>{const m=e?.mode||"";if(m==="speaking")status("Noobzone está rimando...","speaking");else if(m==="listening")status("Sua vez • manda a rima.","listening");},
+   onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
+  });
+  status("Conectado • pode começar a rimar.","listening");
+ }catch(e){session=null;status("Não foi possível iniciar: "+(e?.message||"verifique a permissão do microfone."));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}
+});
+el("noobzoneStop").addEventListener("click",async()=>{
+ if(!session)return;const active=session;session=null;try{await active.endSession()}catch(e){}
+ status("Treino encerrado. Comece outra sessão quando quiser.");el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
+});
+el("noobzoneTextForm").addEventListener("submit",e=>{
+ e.preventDefault();const value=el("noobzoneText").value.trim();if(!value)return;
+ if(!session){status("Comece o treino antes de enviar uma rima.");return;}
+ line("VOCÊ",value);session.sendUserMessage(value);el("noobzoneText").value="";
+});
+const oldStart=el("battleStart"),oldStop=el("battleStop");
+if(oldStart)oldStart.onclick=()=>el("noobzoneStart").click();
+if(oldStop)oldStop.onclick=()=>el("noobzoneStop").click();
 </script></body></html>
