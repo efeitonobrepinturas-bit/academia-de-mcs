@@ -339,7 +339,8 @@ el("noobzoneStart").addEventListener("click",async()=>{
    onModeChange:e=>{
     const m=(typeof e==="string"?e:(e?.mode||e?.status||"")).toLowerCase();
     if(m==="speaking"){
-     if(connectionWatchdog){clearTimeout(connectionWatchdog);connectionWatchdog=null;}
+     if(connectionWatchdog)clearTimeout(connectionWatchdog);
+     connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){status("O adversário começou a falar, mas o microfone não voltou ao modo de escuta. A sessão será reiniciada sem consumir seu round.");showTimer("—");el("roundPhase").textContent="ÁUDIO NÃO RETOMOU";const stalled=session;session=null;try{stalled.endSession()}catch(e){}restoreAudioSession();el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}},20000);
      clearTurnTimers();turnActive=false;
      if(endingBattle)finalResponseStarted=true;
      el("roundPhase").textContent=endingBattle?"JULGAMENTO DO ROUND":"NOOBZONE RESPONDENDO";
@@ -357,7 +358,7 @@ el("noobzoneStart").addEventListener("click",async()=>{
   if(connectionWatchdog)clearTimeout(connectionWatchdog);
   connectionWatchdog=setTimeout(()=>{if(session&&!turnActive&&!endingBattle){status("Conexão ativa, mas o microfone não confirmou escuta. Tente novamente; nenhum tempo foi descontado.");showTimer("—");el("roundPhase").textContent="MICROFONE NÃO CONFIRMADO";const stalled=session;session=null;try{stalled.endSession()}catch(e){}restoreAudioSession();el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}},12000);
  }catch(e){
-  session=null;clearTurnTimers();turnActive=false;endingBattle=false;
+  session=null;clearTurnTimers();turnActive=false;endingBattle=false;restoreAudioSession();
   status("Falha ao iniciar: "+explainMicError(e));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
   el("roundPhase").textContent="PRONTO";showTimer("00:45");
  }
