@@ -275,16 +275,13 @@ el("noobzoneStart").addEventListener("click",async()=>{
  status("Conectando microfone e adversário...","connecting");
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Este navegador não disponibiliza acesso ao microfone. Abra o app no Chrome ou Edge usando HTTPS.");
-  status("Solicitando acesso ao microfone...","connecting");
-  const permissionStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  permissionStream.getTracks().forEach(track=>track.stop());
-  status("Microfone liberado • carregando sistema de voz...","connecting");
+  status("Carregando sistema de voz...","connecting");
   const {Conversation}=await import(SDK_URL);
-  status("Abrindo conexão de áudio com Noobzone...","connecting");
+  status("Abrindo conexão de áudio e solicitando o microfone...","connecting");
   session=await Conversation.startSession({agentId,connectionType:"webrtc",connectionDelay:{android:3000,ios:0,default:0},preferHeadphonesForIosDevices:true,
    onConnect:()=>status("Conectado • preparando seu turno de 45 segundos.","listening"),
    onStatusChange:s=>{if(s?.status==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");},
-   onDisconnect:()=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;status("Treino encerrado. Comece outra sessão quando quiser.");el("roundPhase").textContent="ROUND ENCERRADO";showTimer("FIM");},
+   onDisconnect:reason=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;const detail=reason?(typeof reason==="string"?reason:JSON.stringify(reason)):"sem detalhe informado";status("Conexão de voz encerrada ("+detail+"). Toque em Começar para tentar novamente.");el("roundPhase").textContent="CONEXÃO ENCERRADA";showTimer("—");el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;},
    onMessage:m=>{
     const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;
     const src=(m?.source||m?.role||m?.type||"").toString().toLowerCase();
@@ -292,7 +289,7 @@ el("noobzoneStart").addEventListener("click",async()=>{
     line(src.includes("user")?"VOCÊ":"NOOBZONE",txt);
    },
    onModeChange:e=>{
-    const m=e?.mode||"";
+    const m=(typeof e==="string"?e:(e?.mode||e?.status||"")).toLowerCase();
     if(m==="speaking"){
      clearTurnTimers();turnActive=false;
      if(endingBattle)finalResponseStarted=true;
@@ -305,7 +302,7 @@ el("noobzoneStart").addEventListener("click",async()=>{
    },
    onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
   });
-  status("Conectado • aguardando o áudio do celular...","listening");
+  status("Conectado • microfone pronto. Seu turno começa agora.","listening");
   beginUserTurn();
  }catch(e){
   session=null;clearTurnTimers();turnActive=false;endingBattle=false;
