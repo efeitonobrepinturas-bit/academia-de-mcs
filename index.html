@@ -16,6 +16,7 @@
 #noobzoneInline button{min-height:44px}
 #noobzoneTextForm input{background:#111;color:#f4f0e8;border:1px solid #444;border-radius:10px;padding:11px}
 @media(max-width:600px){#noobzoneInline{padding:12px!important}#noobzoneTranscript{max-height:240px!important}}
+#roundTimer{font-variant-numeric:tabular-nums;letter-spacing:.04em}#noobzoneStop:disabled{opacity:.4}@media(max-width:600px){#beatChoices{grid-template-columns:repeat(3,minmax(0,1fr))}#noobzoneInline{padding:12px!important}}
 </style></head><body><main><header><div class="eyebrow">Treinamento de batalha • módulo 01</div><h1>ACADEMIA DE MCs</h1><p class="muted">Primeiro encontre as conexões. Depois transforme cada uma em ataque.</p></header>
 <nav class="module-nav" aria-label="Módulos"><button id="tabRadar" type="button">Radar de associações</button><button id="tabBattle" class="alt" type="button">Batalha contra IA</button></nav>
 <section class="panel" id="radarPanel"><div class="eyebrow">Radar de associações</div><div class="word" id="word">—</div><div class="actions"><button id="draw">Sortear outra palavra</button><button class="alt" id="hear">Ouvir palavra</button></div><div class="stage" style="margin-top:18px"><span id="stage1badge" class="active">1. Associações</span><span id="stage2badge">2. Punchlines</span><span id="stage3badge">3. Avaliação</span></div>
@@ -185,7 +186,7 @@ renderAssociations();renderHistory();draw();
 import { Conversation } from "https://esm.sh/@elevenlabs/client@1.45.0";
 const agentId="agent_9501mb3c2kg2fpfbvg842fpkzh78";
 const el=id=>document.getElementById(id);
-let session=null,lastMessage="";
+let session=null,lastMessage="",turnTimer=null,activityPulse=null,remaining=45,turnActive=false,endingBattle=false,finalResponseStarted=false;
 function explainMicError(error){
  const name=error?.name||"";
  if(name==="NotAllowedError"||name==="PermissionDeniedError")return "O navegador bloqueou o microfone. Clique no cadeado ao lado do endereço, permita Microfone e recarregue a página.";
@@ -194,48 +195,132 @@ function explainMicError(error){
  if(name==="SecurityError")return "O navegador bloqueou o acesso ao microfone. Abra o app pelo endereço HTTPS.";
  return error?.message||"Não foi possível acessar o microfone. Confira a permissão do navegador e o dispositivo de entrada.";
 }
+function clearTurnTimers(){
+ if(turnTimer)clearInterval(turnTimer);
+ if(activityPulse)clearInterval(activityPulse);
+ turnTimer=null;activityPulse=null;
+}
+function showTimer(value){
+ el("roundTimer").textContent=value;
+}
 function status(text,mode="idle"){
  el("noobzoneStatus").textContent=text;
  el("noobzoneOrb").style.boxShadow=mode==="speaking"?"0 0 32px #d6a943aa":mode==="listening"?"0 0 24px #63b68c88":"0 0 18px #c69b4244";
  el("noobzoneStart").disabled=mode==="connecting"||!!session;
- el("noobzoneStop").disabled=!session;
+ el("noobzoneStop").disabled=!session||endingBattle;
 }
 function line(who,text){
  if(!text||!text.trim())return;
- const key=who+"|"+text.trim();if(key===lastMessage)return;lastMessage=key;
+ const cleanText=text.trim();
+ if(/^FIM DO TEMPO DO MC/i.test(cleanText)||/^ENCERRAR BATALHA E ANALISAR/i.test(cleanText))return;
+ const key=who+"|"+cleanText;if(key===lastMessage)return;lastMessage=key;
  const root=el("noobzoneTranscript");const empty=root.querySelector(".muted");if(empty)root.innerHTML="";
  const row=document.createElement("div");
  row.style.cssText="padding:9px 10px;margin:7px 0;border-radius:10px;background:"+(who==="NOOBZONE"?"#292114":"#1c1c1c")+";border-left:3px solid "+(who==="NOOBZONE"?"#c69b42":"#777");
  const label=document.createElement("strong");label.textContent=who;label.style.cssText="display:block;font-size:11px;letter-spacing:.08em;color:"+(who==="NOOBZONE"?"#e2bd6c":"#aaa")+";margin-bottom:4px";
- const body=document.createElement("div");body.textContent=text.trim();body.style.whiteSpace="pre-wrap";row.append(label,body);root.append(row);root.scrollTop=root.scrollHeight;
+ const body=document.createElement("div");body.textContent=cleanText;body.style.whiteSpace="pre-wrap";row.append(label,body);root.append(row);root.scrollTop=root.scrollHeight;
+}
+function beginUserTurn(){
+ if(!session||endingBattle||turnActive)return;
+ turnActive=true;remaining=45;
+ try{session.setMicMuted(false)}catch(e){}
+ el("roundPhase").textContent="SUA VEZ • 45 SEGUNDOS";
+ showTimer("00:45");status("Sua vez • o microfone está aberto. Manda a rima!","listening");
+ turnTimer=setInterval(()=>{
+  if(!turnActive)return;
+  remaining=Math.max(0,remaining-1);
+  showTimer("00:"+String(remaining).padStart(2,"0"));
+  if(remaining<=0)finishUserTurn();
+ },1000);
+ activityPulse=setInterval(()=>{
+  if(session&&turnActive){try{session.sendUserActivity()}catch(e){}}
+ },1500);
+}
+function finishUserTurn(){
+ if(!session||!turnActive||endingBattle)return;
+ clearTurnTimers();turnActive=false;
+ try{session.setMicMuted(true)}catch(e){}
+ el("roundPhase").textContent="NOOBZONE RESPONDENDO";
+ showTimer("…");
+ status("Tempo encerrado • Noobzone está preparando a resposta.","speaking");
+ try{
+  session.sendUserMessage("FIM DO TEMPO DO MC. Agora é sua vez. Responda ao conteúdo que ouviu com pelo menos quatro linhas completas, preferencialmente de seis a oito, usando construção, referências pertinentes, rebatida e uma punchline final forte.");
+ }catch(e){status("Não consegui passar o fim do turno para o Noobzone: "+(e?.message||e));}
+}
+async function endSession(){
+ clearTurnTimers();turnActive=false;
+ const active=session;session=null;
+ if(active){try{await active.endSession()}catch(e){}}
+ endingBattle=false;finalResponseStarted=false;
+ showTimer("FIM");el("roundPhase").textContent="ANÁLISE CONCLUÍDA";
+ status("Round encerrado. Você pode começar outro quando quiser.");
+ el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
+}
+function requestJudge(){
+ if(!session||endingBattle)return;
+ endingBattle=true;clearTurnTimers();turnActive=false;finalResponseStarted=false;
+ try{session.setMicMuted(true)}catch(e){}
+ el("roundPhase").textContent="ANÁLISE FINAL";
+ showTimer("…");
+ status("Noobzone está julgando a batalha inteira...","speaking");
+ try{
+  session.sendUserMessage("ENCERRAR BATALHA E ANALISAR. Pare de rimar e faça agora a avaliação completa de jurado, declarando o vencedor e explicando os motivos com base em todo o histórico desta batalha.");
+  el("noobzoneStop").disabled=true;
+ }catch(e){endingBattle=false;status("Não consegui iniciar a análise final: "+(e?.message||e));}
 }
 el("noobzoneStart").addEventListener("click",async()=>{
- if(session)return;status("Conectando microfone e adversário...", "connecting");
+ if(session)return;
+ endingBattle=false;finalResponseStarted=false;turnActive=false;clearTurnTimers();lastMessage="";
+ el("noobzoneTranscript").innerHTML='<p class="muted" style="margin:0">Round iniciado. Você tem 45 segundos por turno. O Noobzone responde depois de cada turno.</p>';
+ el("roundPhase").textContent="CONECTANDO";
+ showTimer("00:45");
+ status("Conectando microfone e adversário...","connecting");
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Este navegador não disponibiliza acesso ao microfone. Abra o app no Chrome ou Edge usando HTTPS.");
-  status("Solicitando acesso ao microfone...", "connecting");
+  status("Solicitando acesso ao microfone...","connecting");
   const permissionStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   permissionStream.getTracks().forEach(track=>track.stop());
-  status("Microfone liberado • conectando Noobzone...", "connecting");
+  status("Microfone liberado • conectando Noobzone...","connecting");
   session=await Conversation.startSession({agentId,connectionType:"websocket",
-   onConnect:()=>status("Conectado • microfone ativo. Manda a rima!","listening"),
+   onConnect:()=>status("Conectado • preparando seu turno de 45 segundos.","listening"),
    onStatusChange:s=>{if(s?.status==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");},
-   onDisconnect:()=>{session=null;status("Treino encerrado. Comece outra sessão quando quiser.");},
-   onMessage:m=>{const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;const src=(m?.source||m?.role||m?.type||"").toString().toLowerCase();line(src.includes("user")?"VOCÊ":"NOOBZONE",txt);},
-   onModeChange:e=>{const m=e?.mode||"";if(m==="speaking")status("Noobzone está rimando...","speaking");else if(m==="listening")status("Sua vez • manda a rima.","listening");},
+   onDisconnect:()=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;status("Treino encerrado. Comece outra sessão quando quiser.");el("roundPhase").textContent="ROUND ENCERRADO";showTimer("FIM");},
+   onMessage:m=>{
+    const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;
+    const src=(m?.source||m?.role||m?.type||"").toString().toLowerCase();
+    if(endingBattle&&!src.includes("user"))finalResponseStarted=true;
+    line(src.includes("user")?"VOCÊ":"NOOBZONE",txt);
+   },
+   onModeChange:e=>{
+    const m=e?.mode||"";
+    if(m==="speaking"){
+     clearTurnTimers();turnActive=false;
+     if(endingBattle)finalResponseStarted=true;
+     el("roundPhase").textContent=endingBattle?"JULGAMENTO DO ROUND":"NOOBZONE RESPONDENDO";
+     showTimer("…");status(endingBattle?"Noobzone está apresentando o resultado...":"Noobzone está rimando...","speaking");
+    }else if(m==="listening"){
+     if(endingBattle&&finalResponseStarted){endSession();return;}
+     if(!endingBattle&&!turnActive)beginUserTurn();
+    }
+   },
    onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
   });
-  status("Conectado • pode começar a rimar.","listening");
- }catch(e){session=null;status("Falha ao iniciar: "+explainMicError(e));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}
+  status("Conectado • seu turno de 45 segundos começou.","listening");
+  beginUserTurn();
+ }catch(e){
+  session=null;clearTurnTimers();turnActive=false;endingBattle=false;
+  status("Falha ao iniciar: "+explainMicError(e));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
+  el("roundPhase").textContent="PRONTO";showTimer("00:45");
+ }
 });
-el("noobzoneStop").addEventListener("click",async()=>{
- if(!session)return;const active=session;session=null;try{await active.endSession()}catch(e){}
- status("Treino encerrado. Comece outra sessão quando quiser.");el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;
-});
+el("noobzoneStop").addEventListener("click",requestJudge);
 el("noobzoneTextForm").addEventListener("submit",e=>{
  e.preventDefault();const value=el("noobzoneText").value.trim();if(!value)return;
- if(!session){status("Comece o treino antes de enviar uma rima.");return;}
- line("VOCÊ",value);session.sendUserMessage(value);el("noobzoneText").value="";
+ if(!session){status("Comece o round antes de adicionar uma linha.");return;}
+ line("VOCÊ",value);
+ try{session.sendContextualUpdate("Complemento em texto do turno atual do MC: "+value+". Considere esta linha junto com o que ele está rimando. Não responda ainda; espere o controle FIM DO TEMPO DO MC.");}
+ catch(err){status("Não consegui incluir o texto no turno: "+(err?.message||err));}
+ el("noobzoneText").value="";
 });
 const oldStart=el("battleStart"),oldStop=el("battleStop");
 if(oldStart)oldStart.onclick=()=>el("noobzoneStart").click();
