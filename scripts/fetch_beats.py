@@ -19,6 +19,7 @@ TRACKS = [
     ("drill-territorial", "https://freemusicarchive.org/music/beat-mekanik/single/territorial/", "Territorial"),
     ("drill-fugitive", "https://freemusicarchive.org/music/beat-mekanik/single/fugitive/", "Fugitive"),
     ("drill-requiem", "https://freemusicarchive.org/music/beat-mekanik/single/requiem-for-a-dream/", "Requiem for a Dream"),
+]
 OUT = "assets/beats"
 UA = "Mozilla/5.0 (compatible; AcademiaDeMCs/1.0; +https://efeitonobrepinturas-bit.github.io/academia-de-mcs/)"
 
