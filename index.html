@@ -122,3 +122,4 @@ renderAssociations();renderHistory();draw();
  document.querySelectorAll('.beat-choice[data-beat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.beat-choice[data-beat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');beat=b.dataset.beat;q('battleBeatName').textContent=beats[beat].name;if(beatOn){stopBeat();startBeat()}});
  q('beatToggle').onclick=()=>beatOn?stopBeat():startBeat();q('newBattleDraw').onclick=draw;q('battleStart').onclick=start;q('battleMic').onclick=()=>{if(turn==='user')finishUser()};q('battleStop').onclick=()=>{stopAll();q('battleStatus').textContent='Batalha interrompida.';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true};draw();
 })();
+</script></body></html>
