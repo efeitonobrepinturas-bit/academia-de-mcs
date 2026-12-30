@@ -1,4 +1,5 @@
 name: Deploy Academia de MCs
+# Packages the FMA CC BY 4.0 audio files with the Pages site.
 on:
   push:
     branches: [main]
