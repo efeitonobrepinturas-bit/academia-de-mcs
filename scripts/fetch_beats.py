@@ -51,12 +51,28 @@ def get(url):
     with urllib.request.urlopen(req, timeout=45) as response:
         return response.read(), response.headers.get("Content-Type", "")
 
+def get_track_page(url):
+    candidates = [url]
+    if "freemusicarchive.org/index.php/" in url:
+        candidates.append(url.replace("freemusicarchive.org/index.php/", "freemusicarchive.org/"))
+    else:
+        candidates.append(url.replace("freemusicarchive.org/", "freemusicarchive.org/index.php/", 1))
+    last_error = None
+    for candidate in candidates:
+        try:
+            return get(candidate)
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code != 404:
+                raise
+    raise last_error
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     failures = []
     for slug, page, title in TRACKS:
         try:
-            page_bytes, _ = get(page)
+            page_bytes, _ = get_track_page(page)
             parser = TrackInfoParser()
             parser.feed(page_bytes.decode("utf-8", "replace"))
             candidates = []
