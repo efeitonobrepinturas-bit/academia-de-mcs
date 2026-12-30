@@ -46,12 +46,7 @@ function evaluate(){
   else if(!direct&&!link)note='A punchline ainda parece solta: falta ligar melhor a referência ao adversário.';
   else if(!turn)note='A construção funciona, mas pode ganhar força com uma inversão inesperada.';
   else note='A ideia tem potencial; tente deixar o fechamento mais marcante e fácil de captar.';
-  let alternative;
-  if(!turn)alternative='Use '+a+' como armadilha: comece valorizando a referência e vire o sentido contra o rival no final.';
-  else if(!direct)alternative='Traga o rival para o centro da comparação: mostre como ele é derrotado pela própria '+a+'.';
-  else if(!close)alternative='Guarde a palavra mais forte para o último verso e transforme '+a+' numa imagem que encerre o ataque.';
-  else alternative='Experimente uma inversão mais ousada: faça '+a+' representar justamente a fraqueza que o rival tentou esconder.';
-  cards.push('<article class="result"><b>Punchline '+(i+1)+' — '+clean(ass[i]||'sem referência')+'</b><p class="scoreline">Nota geral: '+score.toFixed(1)+'/5</p><p class="note">'+clean(note)+'</p><p class="alternative"><b>Ideia alternativa:</b> '+clean(alternative)+'</p></article>');
+  cards.push('<article class="result"><b>Punchline '+(i+1)+' — '+clean(ass[i]||'sem referência')+'</b><p class="scoreline">Nota geral: '+score.toFixed(1)+'/5</p><p class="note">'+clean(note)+'</p></article>');
  });
  $('overall').innerHTML='<div class="score">'+(total/count).toFixed(1)+'/5</div><p class="muted">Média geral das '+count+' punchline(s) avaliadas.</p>';
  $('criteria').innerHTML='';$('details').innerHTML=cards.join('');setStage(3);
