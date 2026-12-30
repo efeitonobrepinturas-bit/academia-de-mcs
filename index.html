@@ -43,7 +43,14 @@
   <div class="actions battle-actions"><button id="battleStart" type="button">Começar batalha</button><button class="alt" id="newBattleDraw" type="button">Sortear novamente</button><button class="alt" id="battleStop" type="button" disabled>Encerrar</button></div>
   <div class="status" id="battleStatus" aria-live="polite">Pronto para a batalha.</div>
  </div>
- <div id="roundReview" class="battle-review hidden"></div>
+ <section class="battle-review" id="noobzoneVoice" style="margin-top:18px">
+  <div class="eyebrow">Adversário conectado • Noobzone</div>
+  <h3>Duelo por voz com IA</h3>
+  <p class="hint">Toque em “Começar duelo”, permita o microfone e ataque. O Noobzone usa um modelo de linguagem para interpretar suas provocações, procurar brechas e responder em português brasileiro com voz neural. Este é o modo de conversa conectado; os cronômetros e a avaliação automática do round ainda serão integrados ao fluxo principal da Arena.</p>
+  <elevenlabs-convai agent-id="agent_9501mb3c2kg2fpfbvg842fpkzh78"></elevenlabs-convai>
+</section>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+<div id="roundReview" class="battle-review hidden"></div>
 </section>
 <section class="panel" id="historyPanel"><h2>Histórico</h2><div id="history" class="muted">Nenhum treino salvo.</div></section></main>
 <script>
