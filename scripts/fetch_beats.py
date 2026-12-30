@@ -9,19 +9,16 @@ TRACKS = [
     ("boom-bap", "https://freemusicarchive.org/music/beat-mekanik/single/night-city/", "Night City"),
     ("boom-bap-one-more", "https://freemusicarchive.org/music/beat-mekanik/single/one-more/", "One More"),
     ("boom-bap-circus-act", "https://freemusicarchive.org/music/beat-mekanik/single/circus-act/", "Circus Act"),
-    ("boom-bap-old-school", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/boom-bap-old-school-hip-hop-beat/", "Boom Bap Old School Hip-Hop Beat"),
-    # Trap tradicional (sem Soul Trap)
-    ("trap-short", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/trap-beat-instrumental-for-short-edits/", "Trap Beat Instrumental for Short Edits"),
-    ("trap-banger", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/trap-beat-banger-with-rolling-hi-hats/", "Trap Beat Banger With Rolling Hi-Hats"),
-    ("trap-instrumental", "https://freemusicarchive.org/music/alex-morgan/hip-hop-phonk-trap-beats/instrumental-beats/", "Instrumental Beats"),
-    ("trap-smooth-hype", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/smooth-hype-trap-with-wide-dynamics/", "Smooth Hype Trap With Wide Dynamics"),
+    # Trap tradicional
+    ("trap-rogue", "https://freemusicarchive.org/music/beat-mekanik/single/rogue-2/", "Rogue"),
+    ("trap-sick-af", "https://freemusicarchive.org/music/beat-mekanik/single/sick-af/", "Sick AF"),
+    ("trap-trapeze-ii", "https://freemusicarchive.org/music/beat-mekanik/single/trapeze-ii/", "Trapeze II"),
+    ("trap-momentum", "https://freemusicarchive.org/music/beat-mekanik/single/momentum-3/", "Momentum"),
     # Drill
     ("drill", "https://freemusicarchive.org/music/beat-mekanik/single/runnin/", "Runnin'"),
     ("drill-territorial", "https://freemusicarchive.org/music/beat-mekanik/single/territorial/", "Territorial"),
     ("drill-fugitive", "https://freemusicarchive.org/music/beat-mekanik/single/fugitive/", "Fugitive"),
     ("drill-requiem", "https://freemusicarchive.org/music/beat-mekanik/single/requiem-for-a-dream/", "Requiem for a Dream"),
-    ("drill-london", "https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/london-drill-beat-with-sliding-808s/", "London Drill Beat With Sliding 808s"),
-]
 OUT = "assets/beats"
 UA = "Mozilla/5.0 (compatible; AcademiaDeMCs/1.0; +https://efeitonobrepinturas-bit.github.io/academia-de-mcs/)"
 
