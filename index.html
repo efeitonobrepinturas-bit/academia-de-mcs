@@ -2,12 +2,54 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>Academia de MCs — Radar</title>
 <style>
 :root{color-scheme:dark;--gold:#d8ad55;--panel:#1b1b1b;--muted:#aaa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#302516,#101010 48%);color:#f5f1e9;font:16px/1.5 system-ui}main{max-width:850px;margin:auto;padding:24px 16px 60px}header{text-align:center;margin:12px 0 28px}h1{color:var(--gold);font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;margin:0}.panel{background:var(--panel);border:1px solid #403725;border-radius:16px;padding:20px;margin:16px 0}.eyebrow{color:var(--gold);font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800}.word{text-align:center;font-size:clamp(2.4rem,9vw,4rem);font-weight:900;margin:10px}button{border:0;border-radius:10px;padding:11px 15px;background:var(--gold);color:#17130c;font-weight:800;cursor:pointer}button.alt{background:#333;color:#fff;border:1px solid #555}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field label{font-weight:700}input,textarea{width:100%;background:#101010;color:white;border:1px solid #494949;border-radius:9px;padding:12px;font:inherit}input:focus,textarea:focus{outline:2px solid var(--gold)}.muted,.hint{color:var(--muted);font-size:.9rem}.status{color:var(--gold);min-height:24px;margin-top:8px}.score{font-size:2.5rem;color:var(--gold);font-weight:900}.criteria{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.criterion,.result{background:#111;border:1px solid #333;border-radius:9px;padding:11px;margin:8px 0}.criterion b{display:block;color:var(--gold)}.entry{background:#111;border:1px solid #383838;border-radius:12px;padding:12px}.entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.entry-head label{font-weight:800;color:var(--gold)}.voice-btn{padding:8px 11px;font-size:.85rem;white-space:nowrap}.stage{display:flex;align-items:center;gap:8px;margin-bottom:12px}.stage span{border-radius:99px;background:#333;padding:5px 10px;font-size:.8rem}.stage .active{background:var(--gold);color:#17130c;font-weight:900}.hidden{display:none!important}.screen{min-height:62vh;display:flex;flex-direction:column}.screen.hidden{display:none!important}.result{padding:13px;margin:10px 0}.result p{margin:7px 0}.result .scoreline{color:var(--gold);font-weight:900}.result .alternative{border-left:3px solid var(--gold);padding-left:10px;color:#eee}@media(max-width:600px){.fields,.criteria{grid-template-columns:1fr}.panel{padding:15px}.entry-head{align-items:flex-start}main{min-height:100dvh;padding:10px 12px 16px}header{margin:4px 0 10px}header p{margin:6px 0}#radarPanel{min-height:calc(100dvh - 145px);display:flex;flex-direction:column;margin:8px 0;padding:14px}.screen{min-height:0;flex:1}#historyPanel{display:none}}
+
+.module-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 16px}.module-nav button{min-width:170px}
+.battle-config{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.battle-draw,.lane{background:#111;border:1px solid #493d28;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:5px}.battle-draw strong{color:var(--gold);font-size:1.15rem}
+.beat-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.beat-choice{background:#292929;color:#f5f1e9;border:1px solid #555;padding:13px 8px}.beat-choice.active{background:#d8ad55;color:#17130c;border-color:#d8ad55}
+.battle-stage{margin-top:20px;padding:15px;background:#111;border:1px solid #403725;border-radius:14px}.battle-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.battle-clock{font-size:2rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.battle-lanes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.lane strong{font-size:1rem}.ai-lane{border-color:#694b38}.battle-feed{min-height:120px;max-height:320px;overflow:auto;background:#191919;border-radius:10px;padding:10px;margin:12px 0}.battle-line{padding:10px;border-bottom:1px solid #333;white-space:pre-wrap}.battle-line b{display:block;color:var(--gold);margin-bottom:5px}.battle-note{margin-top:14px;padding:12px;border-left:3px solid var(--gold);background:#151515;color:#c9c3b7;font-size:.9rem}.battle-actions{margin-top:12px}.battle-actions button{flex:1}
+@media(max-width:600px){.module-nav{display:grid;grid-template-columns:1fr 1fr}.module-nav button{min-width:0;padding:10px 7px;font-size:.88rem}.battle-config{grid-template-columns:1fr 1fr}.beat-options{gap:5px}.beat-choice{font-size:.82rem;padding:10px 4px}.battle-stage{padding:11px}.battle-clock{font-size:1.65rem}.battle-lanes{gap:7px}}
 </style></head><body><main><header><div class="eyebrow">Treinamento de batalha • módulo 01</div><h1>ACADEMIA DE MCs</h1><p class="muted">Primeiro encontre as conexões. Depois transforme cada uma em ataque.</p></header>
+<nav class="module-nav" aria-label="Módulos"><button id="tabRadar" type="button">Radar de associações</button><button id="tabBattle" class="alt" type="button">Batalha contra IA</button></nav>
 <section class="panel" id="radarPanel"><div class="eyebrow">Radar de associações</div><div class="word" id="word">—</div><div class="actions"><button id="draw">Sortear outra palavra</button><button class="alt" id="hear">Ouvir palavra</button></div><div class="stage" style="margin-top:18px"><span id="stage1badge" class="active">1. Associações</span><span id="stage2badge">2. Punchlines</span><span id="stage3badge">3. Avaliação</span></div>
 <section id="associationStage" class="screen"><h2>Etapa 1 — Crie suas associações</h2><p class="hint">Clique uma única vez no microfone e diga até cinco palavras, em sequência. Cada palavra será colocada automaticamente em seu próprio quadro. Você também pode editar ou completar os campos digitando.</p><div class="actions" style="margin:12px 0"><button class="alt" id="associationMic" type="button">🎙 Ditar as cinco associações</button></div><div class="fields" id="associations"></div><div class="actions" style="margin-top:16px"><button id="toPunch">Avançar para as punchlines →</button></div></section>
 <section id="punchStage" class="screen hidden"><h2>Etapa 2 — Desenvolva suas punchlines</h2><p class="hint">Cada associação aparece separada. Toque em “Falar” no campo correspondente para ditar a punchline daquela palavra, sem misturar as respostas.</p><div id="punches" class="fields"></div><div class="actions" style="margin-top:16px"><button class="alt" id="back">← Voltar às associações</button><button id="grade">Avaliar minhas rimas</button></div></section>
 <div class="status" id="status" aria-live="polite"></div>
 <section id="out" class="screen hidden"><h2>Leitura de jurado</h2><div id="overall"></div><div class="criteria" id="criteria"></div><div id="details"></div><p class="hint">Resumo direto de jurado: nota geral, leitura rápida e uma possibilidade de evolução para cada punchline.</p><div class="actions"><button class="alt" id="backToPunch">← Voltar às punchlines</button><button id="newRound">Novo treino</button><button class="alt" id="speak">▶ Ouvir avaliação</button><button class="alt" id="pauseSpeak" disabled>⏸ Pausar</button><button class="alt" id="stopSpeak" disabled>⏹ Parar</button></div></section></section>
+
+<section class="panel hidden" id="battlePanel">
+ <div class="eyebrow">Módulo 02 • Arena de batalha</div>
+ <h2>Encare a IA no beat</h2>
+ <p class="hint">Cada treino sorteia o formato e quem abre a batalha. Escolha o beat e entre na roda.</p>
+ <div class="battle-config">
+  <div class="battle-draw"><span class="muted">FORMATO SORTEADO</span><strong id="battleMode">—</strong></div>
+  <div class="battle-draw"><span class="muted">QUEM COMEÇA</span><strong id="battleStarter">—</strong></div>
+ </div>
+ <div class="field"><label for="battleBeat">Escolha o beat</label><div class="beat-options">
+  <button class="beat-choice active" data-beat="boom-bap" type="button">🥁 Boom bap</button>
+  <button class="beat-choice" data-beat="trap" type="button">⚡ Trap</button>
+  <button class="beat-choice" data-beat="drill" type="button">🧊 Drill</button>
+ </div></div>
+ <p class="hint" id="beatDescription">Boom bap • bateria clássica, grave marcado e andamento de cypher.</p>
+ <div class="actions"><button id="newBattleDraw" type="button">🎲 Sortear novo treino</button><button class="alt" id="beatToggle" type="button">▶ Ouvir beat</button></div>
+ <div class="battle-stage" id="battleStage">
+  <div class="battle-top"><span class="eyebrow" id="turnLabel">PRONTO PARA A BATALHA</span><span class="battle-clock" id="battleClock">00:45</span></div>
+  <div class="battle-lanes">
+   <div class="lane"><span class="muted">VOCÊ</span><strong id="youState">Aguardando</strong></div>
+   <div class="lane ai-lane"><span class="muted">ADVERSÁRIO IA</span><strong id="aiState">Aguardando</strong></div>
+  </div>
+  <div class="battle-feed" id="battleFeed"><p class="muted">O sorteio define as regras desta rodada. Quando estiver pronto, inicie a batalha.</p></div>
+  <label for="battleInput">Sua rima</label>
+  <textarea id="battleInput" rows="4" placeholder="Digite sua entrada ou use o microfone durante sua vez..." disabled></textarea>
+  <div class="actions battle-actions">
+   <button id="battleStart" type="button">Começar batalha</button>
+   <button class="alt" id="battleMic" type="button" disabled>🎙 Ditar entrada</button>
+   <button id="battleSend" type="button" disabled>Enviar minha rima</button>
+   <button class="alt" id="battleStop" type="button" disabled>Encerrar</button>
+  </div>
+  <div class="status" id="battleStatus" aria-live="polite">Aguardando início.</div>
+ </div>
+ <div class="battle-note"><b>Sobre o adversário:</b> a arena visual, o sorteio, os beats sintetizados, o cronômetro e a captura de voz estão sendo preparados nesta etapa. A geração de respostas realmente inteligentes depende de conectar um motor de IA em servidor seguro; não vou fingir que respostas prontas ou frases aleatórias são uma IA de batalha.</div>
+</section>
 <section class="panel" id="historyPanel"><h2>Histórico</h2><div id="history" class="muted">Nenhum treino salvo.</div></section></main>
 <script>
 const words=['espelho','labirinto','gravidade','relógio','máscara','veneno','xadrez','tempestade','memória','abismo','fênix','corrente','silêncio','satélite','cicatriz','diamante','algoritmo','bússola','eclipse','ferrugem'];let word='',activeRec=null,activeButton=null;
@@ -59,4 +101,88 @@ function toggleEvaluationPause(){if(!evaluationUtterance)return;if(window.speech
 function stopEvaluation(){if('speechSynthesis'in window)window.speechSynthesis.cancel();evaluationUtterance=null;setAudioControls(false,false)}
 $('backToPunch').onclick=()=>{stopEvaluation();setStage(2)};$('newRound').onclick=draw;$('speak').onclick=playEvaluation;$('pauseSpeak').onclick=toggleEvaluationPause;$('stopSpeak').onclick=stopEvaluation;$('associationMic').onclick=dictateAssociations;
 renderAssociations();renderHistory();draw();
+
+/* ARENA DE BATALHA — primeira camada funcional */
+(()=>{
+ const $b=id=>document.getElementById(id);
+ const apiUrl=''; // endpoint seguro será ligado na etapa do motor generativo
+ let mode='',starter='',beat='boom-bap',turn='',running=false,seconds=45,timer=null,recognition=null,audio=null,beatTimer=null,step=0;
+ const beatInfo={
+  'boom-bap':{name:'Boom bap',desc:'Bateria clássica, bumbo e caixa marcados • 90 BPM',bpm:90},
+  'trap':{name:'Trap',desc:'808 grave, hi-hats rápidos e clima moderno • 140 BPM',bpm:140},
+  'drill':{name:'Drill',desc:'808 deslizante, caixa seca e balanço sombrio • 142 BPM',bpm:142}
+ };
+ function drawBattle(){
+  stopBattle();mode=Math.random()<.5?'45 segundos':'Bate e volta';starter=Math.random()<.5?'Você':'IA';turn=starter==='Você'?'user':'ai';seconds=45;step=0;
+  $b('battleMode').textContent=mode;$b('battleStarter').textContent=starter;
+  $b('battleClock').textContent='00:45';$b('turnLabel').textContent='PRONTO PARA A BATALHA';
+  $b('youState').textContent='Aguardando';$b('aiState').textContent='Aguardando';
+  $b('battleFeed').innerHTML='<p class="muted">Formato e ordem sorteados. Beat selecionado: '+beatInfo[beat].name+'.</p>';
+  $b('battleInput').value='';$b('battleInput').disabled=true;$b('battleMic').disabled=true;$b('battleSend').disabled=true;$b('battleStart').disabled=false;$b('battleStop').disabled=true;
+  $b('battleStatus').textContent='Sorteio concluído. Aperte “Começar batalha” quando estiver pronto.';
+ }
+ function addLine(who,content){const d=document.createElement('div');d.className='battle-line';const b=document.createElement('b');b.textContent=who;const p=document.createElement('span');p.textContent=content;d.append(b,p);$b('battleFeed').append(d);d.scrollIntoView({block:'nearest'});}
+ function setTurn(next){
+  turn=next;const mine=next==='user';$b('turnLabel').textContent=mine?'SUA VEZ — MANDA A RIMA':'VEZ DA IA — PREPARE-SE';
+  $b('youState').textContent=mine?'RIMANDO':'Aguardando';$b('aiState').textContent=mine?'Aguardando':'RIMANDO';
+  $b('battleInput').disabled=!mine;$b('battleMic').disabled=!mine;$b('battleSend').disabled=!mine;
+  if(mode==='45 segundos'){seconds=45;$b('battleClock').textContent='00:45';startClock();}
+ }
+ function startClock(){
+  clearInterval(timer);$b('battleClock').textContent='00:'+String(seconds).padStart(2,'0');
+  timer=setInterval(()=>{seconds--;if(seconds<=0){seconds=0;$b('battleClock').textContent='00:00';clearInterval(timer);if(turn==='user')submitUser(true);else {$b('battleStatus').textContent='Tempo da IA encerrado. Sua vez.';setTurn('user')}}else $b('battleClock').textContent='00:'+String(seconds).padStart(2,'0')},1000);
+ }
+ async function requestAI(userText){
+  if(!apiUrl){$b('battleStatus').textContent='A arena está pronta, mas o motor generativo ainda não está conectado. Próxima etapa: criar o backend seguro para a IA responder às suas rimas sem expor chave no navegador.';return false;}
+  try{
+   const res=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,beat,starter,turns:step,userVerse:userText})});
+   if(!res.ok)throw new Error('Servidor respondeu '+res.status);
+   const data=await res.json();if(!data.response)throw new Error('Resposta vazia do motor de batalha');
+   addLine('ADVERSÁRIO IA',data.response);step++;return true;
+  }catch(err){$b('battleStatus').textContent='Não consegui receber a resposta da IA: '+err.message+'. A entrada foi mantida; tente novamente quando o servidor estiver disponível.';return false;}
+ }
+ async function aiTurn(){
+  $b('battleStatus').textContent='A IA está construindo a resposta...';
+  const ok=await requestAI('');
+  if(!ok)return;
+  if(mode==='Bate e volta')setTurn('user');else setTurn('user');
+  $b('battleStatus').textContent='Resposta da IA concluída. Sua vez.';
+ }
+ async function submitUser(auto=false){
+  const val=$b('battleInput').value.trim();if(!val){$b('battleStatus').textContent='Escreva ou dite sua rima antes de enviar.';return;}
+  clearInterval(timer);addLine('VOCÊ',val);$b('battleInput').value='';$b('battleSend').disabled=true;$b('battleMic').disabled=true;$b('battleInput').disabled=true;
+  $b('battleStatus').textContent='Sua entrada foi registrada.';
+  const ok=await requestAI(val);if(ok){if(mode==='Bate e volta')setTurn('user');else setTurn('user')}
+ }
+ function startBattle(){
+  if(running)return;running=true;$b('battleStart').disabled=true;$b('battleStop').disabled=false;
+  if(turn==='ai'){ $b('battleStatus').textContent='A IA abre a batalha. Preparando a primeira entrada...';aiTurn();}
+  else {$b('battleStatus').textContent='Você começa. Solta a primeira!';setTurn('user')}
+ }
+ function stopBeat(){if(beatTimer)clearInterval(beatTimer);beatTimer=null;if(audio){try{audio.close()}catch(e){}audio=null;}$b('beatToggle').textContent='▶ Ouvir beat'}
+ function stopBattle(){clearInterval(timer);timer=null;if(recognition){try{recognition.stop()}catch(e){}recognition=null;}running=false;stopBeat();}
+ function playBeat(){
+  if(audio){stopBeat();return;}
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){$b('battleStatus').textContent='Áudio não suportado neste navegador.';return;}
+  audio=new Ctx();const ctx=audio;const cfg=beatInfo[beat];let n=0;const interval=60000/cfg.bpm/2;
+  function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);g.gain.setValueAtTime(.75,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.23);}
+  function noise(t,dur,vol,cut){const size=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,size,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<size;i++)data[i]=Math.random()*2-1;const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=cut;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(filter);filter.connect(g);g.connect(ctx.destination);src.start(t);src.stop(t+dur);}
+  function hit(){const t=ctx.currentTime;const isTrap=beat!=='boom-bap';if(n%4===0||(!isTrap&&n%4===2))kick(t);if(n%4===2)noise(t,.16,.28,900);if(beat==='boom-bap'){if(n%2===1)noise(t,.035,.075,6500)}else{if(n%1===0)noise(t,.025,n%4===3?.13:.06,8500);if(beat==='drill'&&n%8===6)kick(t+.04)}n++;}
+  hit();beatTimer=setInterval(hit,interval);$b('beatToggle').textContent='⏹ Parar beat';ctx.resume();
+ }
+ function mic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$b('battleStatus').textContent='Ditado não disponível. Use Chrome/Edge atualizado ou digite sua rima.';return;}
+  if(recognition){recognition.stop();recognition=null;$b('battleMic').textContent='🎙 Ditar entrada';return;}
+  const r=new SR();recognition=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;$b('battleMic').textContent='⏹ Parar ditado';$b('battleStatus').textContent='Microfone ativo. Manda sua rima!';
+  r.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';$b('battleInput').value=s.trim()};
+  r.onerror=e=>{$b('battleStatus').textContent='Falha no microfone: '+e.error};
+  r.onend=()=>{recognition=null;$b('battleMic').textContent='🎙 Ditar entrada'};try{r.start()}catch(e){recognition=null;$b('battleStatus').textContent='Não foi possível iniciar o microfone.'}
+ }
+ $b('tabRadar').onclick=()=>{$b('radarPanel').classList.remove('hidden');$b('historyPanel').classList.remove('hidden');$b('battlePanel').classList.add('hidden');$b('tabRadar').classList.remove('alt');$b('tabBattle').classList.add('alt')};
+ $b('tabBattle').onclick=()=>{$b('radarPanel').classList.add('hidden');$b('historyPanel').classList.add('hidden');$b('battlePanel').classList.remove('hidden');$b('tabBattle').classList.remove('alt');$b('tabRadar').classList.add('alt')};
+ document.querySelectorAll('.beat-choice').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.beat-choice').forEach(x=>x.classList.remove('active'));btn.classList.add('active');beat=btn.dataset.beat;$b('beatDescription').textContent=beatInfo[beat].name+' • '+beatInfo[beat].desc;if(audio){stopBeat();playBeat()}});
+ $b('newBattleDraw').onclick=drawBattle;$b('battleStart').onclick=startBattle;$b('battleSend').onclick=()=>submitUser(false);$b('battleMic').onclick=mic;$b('battleStop').onclick=()=>{stopBattle();$b('battleStatus').textContent='Batalha encerrada.';$b('battleStart').disabled=false;$b('battleStop').disabled=true;$b('battleInput').disabled=true;$b('battleMic').disabled=true;$b('battleSend').disabled=true;$b('turnLabel').textContent='BATALHA ENCERRADA'};$b('beatToggle').onclick=playBeat;
+ drawBattle();
+})();
+
 </script></body></html>
