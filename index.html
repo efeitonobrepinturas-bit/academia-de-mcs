@@ -179,7 +179,7 @@ renderAssociations();renderHistory();draw();
  q('beatToggle').onclick=()=>beatOn?stopBeat():startBeat();q('newBattleDraw').onclick=draw;q('battleStart').onclick=start;q('battleMic').onclick=()=>{if(turn==='user')finishUser()};q('battleStop').onclick=()=>{stopAll();q('battleStatus').textContent='Batalha interrompida.';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true};draw();
 })();
 </script><script type="module">
-import { Conversation } from "https://esm.sh/@elevenlabs/client@1.45.0";
+const SDK_URL="https://esm.sh/@elevenlabs/client@1.45.0";
 const agentId="agent_9501mb3c2kg2fpfbvg842fpkzh78";
 const el=id=>document.getElementById(id);
 let session=null,lastMessage="",turnTimer=null,activityPulse=null,remaining=45,turnActive=false,endingBattle=false,finalResponseStarted=false;
@@ -189,7 +189,9 @@ function explainMicError(error){
  if(name==="NotFoundError"||name==="DevicesNotFoundError")return "Nenhum microfone foi encontrado. Conecte ou selecione um microfone no Windows.";
  if(name==="NotReadableError"||name==="TrackStartError")return "O microfone está ocupado por outro aplicativo ou não pode ser acessado. Feche outros programas que usam áudio e tente novamente.";
  if(name==="SecurityError")return "O navegador bloqueou o acesso ao microfone. Abra o app pelo endereço HTTPS.";
- return error?.message||"Não foi possível acessar o microfone. Confira a permissão do navegador e o dispositivo de entrada.";
+ if(name==="AbortError")return "O celular interrompeu a inicialização do áudio. Feche outras abas que usam o microfone e tente novamente.";
+ if(name==="TypeError"&&/fetch|module|import/i.test(error?.message||""))return "Não consegui carregar o sistema de voz. Confira sua internet e tente novamente.";
+ return (name?name+": ":"")+(error?.message||"Não foi possível acessar o microfone. Confira a permissão do navegador e o dispositivo de entrada.");
 }
 function clearTurnTimers(){
  if(turnTimer)clearInterval(turnTimer);
@@ -276,8 +278,10 @@ el("noobzoneStart").addEventListener("click",async()=>{
   status("Solicitando acesso ao microfone...","connecting");
   const permissionStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   permissionStream.getTracks().forEach(track=>track.stop());
-  status("Microfone liberado • conectando Noobzone...","connecting");
-  session=await Conversation.startSession({agentId,connectionType:"websocket",
+  status("Microfone liberado • carregando sistema de voz...","connecting");
+  const {Conversation}=await import(SDK_URL);
+  status("Abrindo conexão de áudio com Noobzone...","connecting");
+  session=await Conversation.startSession({agentId,connectionType:"webrtc",connectionDelay:{android:3000,ios:0,default:0},preferHeadphonesForIosDevices:true,
    onConnect:()=>status("Conectado • preparando seu turno de 45 segundos.","listening"),
    onStatusChange:s=>{if(s?.status==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");},
    onDisconnect:()=>{clearTurnTimers();turnActive=false;session=null;endingBattle=false;finalResponseStarted=false;status("Treino encerrado. Comece outra sessão quando quiser.");el("roundPhase").textContent="ROUND ENCERRADO";showTimer("FIM");},
@@ -301,7 +305,7 @@ el("noobzoneStart").addEventListener("click",async()=>{
    },
    onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
   });
-  status("Conectado • seu turno de 45 segundos começou.","listening");
+  status("Conectado • aguardando o áudio do celular...","listening");
   beginUserTurn();
  }catch(e){
   session=null;clearTurnTimers();turnActive=false;endingBattle=false;
