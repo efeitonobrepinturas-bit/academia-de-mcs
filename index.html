@@ -25,42 +25,60 @@
 <section id="out" class="screen hidden"><h2>Leitura de jurado</h2><div id="overall"></div><div class="criteria" id="criteria"></div><div id="details"></div><p class="hint">Resumo direto de jurado: nota geral, leitura rápida e uma possibilidade de evolução para cada punchline.</p><div class="actions"><button class="alt" id="backToPunch">← Voltar às punchlines</button><button id="newRound">Novo treino</button><button class="alt" id="speak">▶ Ouvir avaliação</button><button class="alt" id="pauseSpeak" disabled>⏸ Pausar</button><button class="alt" id="stopSpeak" disabled>⏹ Parar</button></div></section></section>
 
 <section class="panel hidden" id="battlePanel">
- <div class="eyebrow">Arena • módulo 02</div>
- <div class="battle-head"><h2>Duelo contra IA</h2><span id="battleMode" class="battle-chip">Sorteando…</span></div>
- <div class="battle-config compact-config">
-  <div class="battle-draw"><span class="muted">QUEM ABRE</span><strong id="battleStarter">—</strong></div>
-  <div class="battle-draw"><span class="muted">BEAT</span><strong id="battleBeatName">Boom bap</strong></div>
- </div>
- <div class="beat-row">
-  <button class="beat-choice active" data-beat="boom-bap" type="button">Boom bap</button>
+ <div class="eyebrow">Arena • freestyle</div>
+ <div class="battle-head"><h2>Duelo contra IA</h2><span id="battleMode" class="battle-chip">45 SEGUNDOS</span></div>
+ <p class="hint">Você tem 45 segundos para rimar. Quando o tempo acabar, o Noobzone responde com uma sequência mais desenvolvida.</p>
+ <div class="eyebrow" style="margin:14px 0 8px">Escolha o estilo do beat</div>
+ <div class="beat-options" id="beatChoices">
+  <button class="beat-choice active" data-beat="boom-bap" type="button">Boom Bap</button>
   <button class="beat-choice" data-beat="trap" type="button">Trap</button>
   <button class="beat-choice" data-beat="drill" type="button">Drill</button>
-  <button class="alt beat-choice" id="beatToggle" type="button">Beat: desligado</button>
+ </div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap">
+  <strong id="battleBeatName">Night City</strong>
+  <div class="actions"><button class="alt" id="beatReroll" type="button">Sortear outro</button><button class="alt" id="beatToggle" type="button">Beat: desligado</button></div>
  </div>
  <audio id="battleAudio" preload="none" loop></audio>
- <p class="hint" style="margin:8px 0 0">Beats reais • CC BY 4.0. Créditos: <a href="https://freemusicarchive.org/music/beat-mekanik/single/night-city/" target="_blank" rel="noopener" style="color:#d8ad55">“Night City” — JMHBM</a>; <a href="https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/soul-trap/" target="_blank" rel="noopener" style="color:#d8ad55">“Soul Trap” — Ketsa</a>; <a href="https://freemusicarchive.org/music/beat-mekanik/single/runnin/" target="_blank" rel="noopener" style="color:#d8ad55">“Runnin'” — JMHBM</a>. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#d8ad55">Licença CC BY 4.0</a>.</p>
- <div class="battle-stage" id="battleStage">
-  <div class="battle-top"><span class="eyebrow" id="turnLabel">PRONTO</span><span class="battle-clock" id="battleClock">00:45</span></div>
-  <div class="battle-lanes">
-   <div class="lane"><span class="muted">VOCÊ</span><strong id="youState">Aguardando</strong></div>
-   <div class="lane ai-lane"><span class="muted">IA</span><strong id="aiState">Aguardando</strong></div>
+ <details class="hint" style="margin:10px 0"><summary style="cursor:pointer;color:#d8ad55">Créditos e licenças das faixas</summary>
+  <p>Todas as faixas abaixo são CC BY 4.0; uso com atribuição aos artistas.</p>
+  <ul>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/night-city/" target="_blank" rel="noopener">Night City — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/one-more/" target="_blank" rel="noopener">One More — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/circus-act/" target="_blank" rel="noopener">Circus Act — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/boom-bap-old-school-hip-hop-beat/" target="_blank" rel="noopener">Boom Bap Old School Hip-Hop Beat — Alex Morgan</a></li>
+   <li><a href="https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/trap-beat-instrumental-for-short-edits/" target="_blank" rel="noopener">Trap Beat Instrumental for Short Edits — Alex Morgan</a></li>
+   <li><a href="https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/trap-beat-banger-with-rolling-hi-hats/" target="_blank" rel="noopener">Trap Beat Banger With Rolling Hi-Hats — Alex Morgan</a></li>
+   <li><a href="https://freemusicarchive.org/music/alex-morgan/hip-hop-phonk-trap-beats/instrumental-beats/" target="_blank" rel="noopener">Instrumental Beats — Alex Morgan</a></li>
+   <li><a href="https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/smooth-hype-trap-with-wide-dynamics/" target="_blank" rel="noopener">Smooth Hype Trap With Wide Dynamics — Alex Morgan</a></li>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/runnin/" target="_blank" rel="noopener">Runnin' — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/territorial/" target="_blank" rel="noopener">Territorial — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/fugitive/" target="_blank" rel="noopener">Fugitive — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/beat-mekanik/single/requiem-for-a-dream/" target="_blank" rel="noopener">Requiem for a Dream — JMHBM</a></li>
+   <li><a href="https://freemusicarchive.org/music/alex-morgan/trap-hip-hop-beats/london-drill-beat-with-sliding-808s/" target="_blank" rel="noopener">London Drill Beat With Sliding 808s — Alex Morgan</a></li>
+  </ul>
+  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licença Creative Commons BY 4.0</a>.
+ </details>
+ <section class="noobzone-inline" id="noobzoneInline" aria-label="Treino contra Noobzone" style="margin-top:16px;border:1px solid #51432a;border-radius:16px;padding:16px;background:linear-gradient(145deg,#171717,#101010)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+   <div><div class="eyebrow">ADVERSÁRIO AO VIVO</div><h3 style="margin:4px 0">NOOBZONE</h3><div id="noobzoneStatus" class="muted" aria-live="polite">Pronto para entrar na roda.</div></div>
+   <div id="noobzoneOrb" aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d58b,#b78a35 45%,#33240e 75%);box-shadow:0 0 24px #c69b4244"></div>
   </div>
-  <div class="mic-center"><button id="battleMic" class="mic-main" type="button" disabled>🎙</button><div id="micHint" class="muted">O microfone abre automaticamente na sua vez.</div></div>
-  <div class="battle-feed" id="battleFeed"><p class="muted">O sorteio define o formato e quem começa.</p></div>
-  <div class="actions battle-actions"><button id="battleStart" type="button">Começar batalha</button><button class="alt" id="newBattleDraw" type="button">Sortear novamente</button><button class="alt" id="battleStop" type="button" disabled>Encerrar</button></div>
-  <div class="status" id="battleStatus" aria-live="polite">Pronto para a batalha.</div>
-  <section class="noobzone-inline" id="noobzoneInline" aria-label="Treino contra Noobzone" style="margin-top:16px;border:1px solid #51432a;border-radius:16px;padding:16px;background:linear-gradient(145deg,#171717,#101010)">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-    <div><div class="eyebrow">ADVERSÁRIO AO VIVO</div><h3 style="margin:4px 0">NOOBZONE</h3><div id="noobzoneStatus" class="muted" aria-live="polite">Pronto para entrar na roda.</div></div>
-    <div id="noobzoneOrb" aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d58b,#b78a35 45%,#33240e 75%);box-shadow:0 0 24px #c69b4244"></div>
-   </div>
-   <div id="noobzoneTranscript" role="log" aria-live="polite" style="margin:14px 0;min-height:120px;max-height:300px;overflow:auto;padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid #292929"><p class="muted" style="margin:0">Quando começar, fale pelo microfone. O Noobzone vai ouvir e responder aqui mesmo, em áudio.</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="noobzoneStart" type="button">🎙 Começar treino</button><button id="noobzoneStop" class="alt" type="button" disabled>Encerrar treino</button></div>
-   <form id="noobzoneTextForm" style="display:flex;gap:8px;margin-top:10px"><input id="noobzoneText" type="text" placeholder="Ou digite sua rima..." autocomplete="off" style="flex:1;min-width:0"><button id="noobzoneSend" type="submit" class="alt">Enviar</button></form>
-   <p class="hint" style="margin:10px 0 0">Use fones de ouvido para evitar retorno de áudio. O microfone e a resposta falada funcionam dentro desta tela.</p>
-  </section>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid #3a3020">
+   <div><div class="eyebrow" id="roundPhase">SEU TEMPO</div><div class="muted">O microfone fecha automaticamente ao zerar.</div></div>
+   <strong id="roundTimer" class="battle-clock" style="font-size:2rem">00:45</strong>
+  </div>
+  <div id="noobzoneTranscript" role="log" aria-live="polite" style="margin:14px 0;min-height:120px;max-height:340px;overflow:auto;padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid #292929"><p class="muted" style="margin:0">Comece o round. Você terá 45 segundos por turno, e o Noobzone responderá em áudio.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="noobzoneStart" type="button">🎙 Começar round de 45s</button><button id="noobzoneStop" class="alt" type="button" disabled>Encerrar e analisar</button></div>
+  <form id="noobzoneTextForm" style="display:flex;gap:8px;margin-top:10px"><input id="noobzoneText" type="text" placeholder="Ou digite uma linha para incluir no seu turno..." autocomplete="off" style="flex:1;min-width:0"><button id="noobzoneSend" type="submit" class="alt">Adicionar</button></form>
+  <p class="hint" style="margin:10px 0 0">Use fones de ouvido para evitar retorno de áudio. O round continua até você tocar em “Encerrar e analisar”.</p>
+ </section>
+ <div id="legacyBattle" hidden>
+  <span id="battleStarter">Você</span><span id="battleBeatNameLegacy">Boom Bap</span>
+  <span id="battleClock">00:45</span><span id="turnLabel">PRONTO</span><span id="youState">Aguardando</span><span id="aiState">Aguardando</span>
+  <button id="battleMic" type="button" disabled>🎙</button><span id="micHint"></span>
+  <div id="battleFeed"></div><button id="battleStart" type="button">Começar</button><button id="newBattleDraw" type="button">Sortear</button><button id="battleStop" type="button">Encerrar</button>
+  <div id="battleStatus"></div><div id="roundReview"></div>
  </div>
-<div id="roundReview" class="battle-review hidden"></div>
 </section>
 <section class="panel" id="historyPanel"><h2>Histórico</h2><div id="history" class="muted">Nenhum treino salvo.</div></section></main>
 <script>
@@ -117,16 +135,37 @@ renderAssociations();renderHistory();draw();
 /* ARENA DE BATALHA — fluxo por voz */
 (()=>{
  const q=id=>document.getElementById(id);
- const beats={'boom-bap':{name:'Boom bap',file:'boom-bap.mp3'},trap:{name:'Trap',file:'trap.mp3'},drill:{name:'Drill',file:'drill.mp3'}};
- let mode='',starter='',beat='boom-bap',beatOn=false,turn='',active=false,seconds=45,timer=null,recognition=null,transcript='',cycle=0,history=[];
- const apiUrl=''; // backend seguro de geração/avaliação será conectado na próxima etapa
+ const beats={
+  'boom-bap':{name:'Boom Bap',tracks:[
+   {name:'Night City',file:'boom-bap.mp3'},
+   {name:'One More',file:'boom-bap-one-more.mp3'},
+   {name:'Circus Act',file:'boom-bap-circus-act.mp3'},
+   {name:'Boom Bap Old School',file:'boom-bap-old-school.mp3'}
+  ]},
+  trap:{name:'Trap',tracks:[
+   {name:'Trap Beat Instrumental for Short Edits',file:'trap-short.mp3'},
+   {name:'Trap Beat Banger',file:'trap-banger.mp3'},
+   {name:'Instrumental Beats',file:'trap-instrumental.mp3'},
+   {name:'Smooth Hype Trap',file:'trap-smooth-hype.mp3'}
+  ]},
+  drill:{name:'Drill',tracks:[
+   {name:"Runnin'",file:'drill.mp3'},
+   {name:'Territorial',file:'drill-territorial.mp3'},
+   {name:'Fugitive',file:'drill-fugitive.mp3'},
+   {name:'Requiem for a Dream',file:'drill-requiem.mp3'},
+   {name:'London Drill Beat',file:'drill-london.mp3'}
+  ]}
+ };
+ let mode='45 segundos',starter='Você',beat='boom-bap',beatOn=false,turn='user',active=false,seconds=45,timer=null,recognition=null,transcript='',cycle=0,history=[],currentTrack=null;
+ const apiUrl='';
  const battleAudio=q('battleAudio');
- function setBeatSource(){battleAudio.src=new URL('assets/beats/'+beats[beat].file,document.baseURI).href;battleAudio.load()}
- function draw(){stopAll();mode=Math.random()<.5?'45 segundos':'Bate e volta';starter=Math.random()<.5?'Você':'IA';turn=starter==='Você'?'user':'ai';cycle=0;history=[];q('battleMode').textContent=mode;q('battleStarter').textContent=starter;q('battleBeatName').textContent=beats[beat].name;q('battleClock').textContent=mode==='45 segundos'?'00:45':'2 versos';q('turnLabel').textContent='PRONTO';q('youState').textContent='Aguardando';q('aiState').textContent='Aguardando';q('battleFeed').innerHTML='<p class="muted">Formato e abertura sorteados. Quando começar, o microfone será aberto automaticamente na sua vez.</p>';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true;q('roundReview').classList.add('hidden');q('battleStatus').textContent='Sorteio concluído.';setBeatSource()}
+ function setBeatSource(){if(!currentTrack)return;battleAudio.src=new URL('assets/beats/'+currentTrack.file,document.baseURI).href;battleAudio.load()}
+ function chooseTrack(category=beat){const tracks=beats[category].tracks;let pool=tracks.filter(t=>t.file!==currentTrack?.file);if(!pool.length)pool=tracks;currentTrack=pool[Math.floor(Math.random()*pool.length)];q('battleBeatName').textContent=currentTrack.name;setBeatSource()}
+ function draw(){stopAll();mode='45 segundos';starter='Você';turn='user';cycle=0;history=[];q('battleMode').textContent='45 SEGUNDOS';q('battleStarter').textContent='Você';q('battleClock').textContent='00:45';q('turnLabel').textContent='PRONTO';q('youState').textContent='Aguardando';q('aiState').textContent='Aguardando';q('battleFeed').innerHTML='<p class="muted">Round de 45 segundos. O microfone abre automaticamente quando iniciar.</p>';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true;q('roundReview').classList.add('hidden');q('battleStatus').textContent='Round pronto.';chooseTrack(beat)}
  function add(who,txt){history.push({who,text:txt});const d=document.createElement('div');d.className='battle-line';const b=document.createElement('b');b.textContent=who;const p=document.createElement('span');p.textContent=txt||'(áudio sem transcrição)';d.append(b,p);q('battleFeed').append(d);d.scrollIntoView({block:'nearest'})}
  function stopRecognition(){if(recognition){const r=recognition;recognition=null;try{r.stop()}catch(e){}}q('battleMic').classList.remove('recording')}
  function stopBeat(){battleAudio.pause();battleAudio.currentTime=0;q('beatToggle').textContent='Beat: desligado';beatOn=false}
- function startBeat(){setBeatSource();battleAudio.volume=.28;battleAudio.play().then(()=>{beatOn=true;q('beatToggle').textContent='Beat: ligado';q('battleStatus').textContent='Beat real tocando: '+beats[beat].name+'.'}).catch(()=>{beatOn=false;q('beatToggle').textContent='Beat: desligado';q('battleStatus').textContent='Não foi possível carregar este beat agora. Confira a conexão e tente novamente após a publicação dos arquivos.'})}
+ function startBeat(){if(!currentTrack)chooseTrack(beat);setBeatSource();battleAudio.volume=.24;battleAudio.play().then(()=>{beatOn=true;q('beatToggle').textContent='Beat: ligado'}).catch(()=>{beatOn=false;q('beatToggle').textContent='Beat: desligado';q('battleStatus').textContent='Não foi possível carregar este beat. Tente sortear outra faixa.'})}
  function stopAll(){clearInterval(timer);timer=null;stopRecognition();if('speechSynthesis'in window)window.speechSynthesis.cancel();active=false;stopBeat()}
  function micStart(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){q('battleStatus').textContent='Este navegador não oferece reconhecimento de voz. Use Chrome ou Edge atualizado.';return false}stopRecognition();transcript='';const r=new SR();recognition=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;q('battleMic').classList.add('recording');q('micHint').textContent='MICROFONE ABERTO • mande sua rima';r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)transcript+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript}q('micHint').textContent=(transcript+interim).trim().slice(-170)||'Ouvindo…'};r.onerror=e=>q('battleStatus').textContent='Microfone: '+e.error;r.onend=()=>{if(recognition===r){recognition=null;q('battleMic').classList.remove('recording')}};try{r.start();return true}catch(e){recognition=null;q('battleStatus').textContent='Não foi possível abrir o microfone. Verifique a permissão do navegador.';return false}}
  function clock(duration,done){clearInterval(timer);seconds=duration;const update=()=>{q('battleClock').textContent='00:'+String(Math.max(0,seconds)).padStart(2,'0')};update();timer=setInterval(()=>{seconds--;update();if(seconds<=0){clearInterval(timer);timer=null;done()}},1000)}
@@ -138,7 +177,8 @@ renderAssociations();renderHistory();draw();
  function start(){if(active)return;active=true;q('battleStart').disabled=true;q('battleStop').disabled=false;if(beatOn){}if(turn==='ai')aiTurn(mode==='45 segundos');else userTurn()}
  q('tabRadar').onclick=()=>{stopAll();q('radarPanel').classList.remove('hidden');q('historyPanel').classList.remove('hidden');q('battlePanel').classList.add('hidden');q('tabRadar').classList.remove('alt');q('tabBattle').classList.add('alt')};
  q('tabBattle').onclick=()=>{q('radarPanel').classList.add('hidden');q('historyPanel').classList.add('hidden');q('battlePanel').classList.remove('hidden');q('tabBattle').classList.remove('alt');q('tabRadar').classList.add('alt')};
- document.querySelectorAll('.beat-choice[data-beat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.beat-choice[data-beat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const wasOn=beatOn;if(wasOn)stopBeat();beat=b.dataset.beat;q('battleBeatName').textContent=beats[beat].name;setBeatSource();if(wasOn)startBeat()});
+ document.querySelectorAll('.beat-choice[data-beat]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.beat-choice[data-beat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const wasOn=beatOn;if(wasOn)stopBeat();beat=b.dataset.beat;chooseTrack(beat);if(wasOn)startBeat()});
+ q('beatReroll').onclick=()=>{const wasOn=beatOn;if(wasOn)stopBeat();chooseTrack(beat);if(wasOn)startBeat()};
  q('beatToggle').onclick=()=>beatOn?stopBeat():startBeat();q('newBattleDraw').onclick=draw;q('battleStart').onclick=start;q('battleMic').onclick=()=>{if(turn==='user')finishUser()};q('battleStop').onclick=()=>{stopAll();q('battleStatus').textContent='Batalha interrompida.';q('battleStart').disabled=false;q('battleStop').disabled=true;q('battleMic').disabled=true};draw();
 })();
 </script><script type="module">
