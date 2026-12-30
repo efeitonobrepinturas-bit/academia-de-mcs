@@ -142,6 +142,14 @@ import { Conversation } from "https://esm.sh/@elevenlabs/client@1.45.0";
 const agentId="agent_9501mb3c2kg2fpfbvg842fpkzh78";
 const el=id=>document.getElementById(id);
 let session=null,lastMessage="";
+function explainMicError(error){
+ const name=error?.name||"";
+ if(name==="NotAllowedError"||name==="PermissionDeniedError")return "O navegador bloqueou o microfone. Clique no cadeado ao lado do endereço, permita Microfone e recarregue a página.";
+ if(name==="NotFoundError"||name==="DevicesNotFoundError")return "Nenhum microfone foi encontrado. Conecte ou selecione um microfone no Windows.";
+ if(name==="NotReadableError"||name==="TrackStartError")return "O microfone está ocupado por outro aplicativo ou não pode ser acessado. Feche outros programas que usam áudio e tente novamente.";
+ if(name==="SecurityError")return "O navegador bloqueou o acesso ao microfone. Abra o app pelo endereço HTTPS.";
+ return error?.message||"Não foi possível acessar o microfone. Confira a permissão do navegador e o dispositivo de entrada.";
+}
 function status(text,mode="idle"){
  el("noobzoneStatus").textContent=text;
  el("noobzoneOrb").style.boxShadow=mode==="speaking"?"0 0 32px #d6a943aa":mode==="listening"?"0 0 24px #63b68c88":"0 0 18px #c69b4244";
@@ -160,15 +168,21 @@ function line(who,text){
 el("noobzoneStart").addEventListener("click",async()=>{
  if(session)return;status("Conectando microfone e adversário...", "connecting");
  try{
-  session=await Conversation.startSession({agentId,connectionType:"webrtc",
-   onConnect:()=>status("Conectado • sua vez, manda a rima.","listening"),
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Este navegador não disponibiliza acesso ao microfone. Abra o app no Chrome ou Edge usando HTTPS.");
+  status("Solicitando acesso ao microfone...", "connecting");
+  const permissionStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  permissionStream.getTracks().forEach(track=>track.stop());
+  status("Microfone liberado • conectando Noobzone...", "connecting");
+  session=await Conversation.startSession({agentId,connectionType:"websocket",
+   onConnect:()=>status("Conectado • microfone ativo. Manda a rima!","listening"),
+   onStatusChange:s=>{if(s?.status==="disconnected"&&!session)status("Conexão encerrada. Você pode tentar novamente.");},
    onDisconnect:()=>{session=null;status("Treino encerrado. Comece outra sessão quando quiser.");},
    onMessage:m=>{const txt=typeof m==="string"?m:(m?.message||m?.text||"");if(!txt)return;const src=(m?.source||m?.role||m?.type||"").toString().toLowerCase();line(src.includes("user")?"VOCÊ":"NOOBZONE",txt);},
    onModeChange:e=>{const m=e?.mode||"";if(m==="speaking")status("Noobzone está rimando...","speaking");else if(m==="listening")status("Sua vez • manda a rima.","listening");},
    onError:e=>status("Falha na conversa: "+(e?.message||e||"erro desconhecido"))
   });
   status("Conectado • pode começar a rimar.","listening");
- }catch(e){session=null;status("Não foi possível iniciar: "+(e?.message||"verifique a permissão do microfone."));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}
+ }catch(e){session=null;status("Falha ao iniciar: "+explainMicError(e));el("noobzoneStart").disabled=false;el("noobzoneStop").disabled=true;}
 });
 el("noobzoneStop").addEventListener("click",async()=>{
  if(!session)return;const active=session;session=null;try{await active.endSession()}catch(e){}
